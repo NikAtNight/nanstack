@@ -1,0 +1,85 @@
+# nanstack
+
+Nine agent skills for shipping code you can trust. Proof comes before review, and each repo owns how its app gets verified.
+
+**Status: first draft.** No skill here has been run on a real task yet. Expect to edit each one after its first use.
+
+## Skills
+
+| Skill | Job |
+|---|---|
+| [`nan-work`](skills/nan-work/SKILL.md) | Pins goal, acceptance, scope, and authority, then runs one branch: investigate, bug, feature, ui, or refactor |
+| [`nan-prove`](skills/nan-prove/SKILL.md) | Runs the repo's checks and the changed user journey on the current head |
+| [`nan-review`](skills/nan-review/SKILL.md) | Independent challenge of a risky change, with each finding labeled proven or argued |
+| [`nan-sketch`](skills/nan-sketch/SKILL.md) | Throwaway variants so you pick from running things |
+| [`nan-resume`](skills/nan-resume/SKILL.md) | Rebuilds the real state of in-flight work and lists what waits on you |
+| [`nan-learn`](skills/nan-learn/SKILL.md) | Turns a repeated correction into a repo check |
+| [`nan-ship`](skills/nan-ship/SKILL.md) | Takes proven work to an open PR or a merge |
+| [`nan-council`](skills/nan-council/SKILL.md) | Two-model panel for judgment calls a run cannot settle: a grade, a pick, or a plan critique |
+| [`nan-climb`](skills/nan-climb/SKILL.md) | Improves one number toward a target, one measured change at a time |
+
+`nan-work` is the entry point and calls the others. Each one also runs alone.
+
+```
+nan work: the monthly to yearly upgrade is disabled. fix it and open a PR.
+nan prove the claims export change
+nan review this branch
+nan sketch three layouts for the account screen
+nan resume
+nan learn
+nan ship
+nan council: grade the invoice screens on spacing, typography, and hierarchy
+nan climb: get the API suite under 10 minutes
+```
+
+## What each repo owns
+
+The skills hold no app-specific detail. A repo supplies three things:
+
+- **One check command**, the same locally and in CI.
+- **A `verify-<app>` skill** at `.agents/skills/verify-<app>/`, with launch, doctor, drive, evidence, cleanup, and a feature map. The template is in [`skills/nan-prove/templates/verify`](skills/nan-prove/templates/verify/SKILL.md), and [FIRST-PROOF.md](skills/nan-prove/FIRST-PROOF.md) says when to write it.
+- **A rule table in `AGENTS.md`** pairing each rule with the check that enforces it. `nan-learn` maintains it.
+
+## Authority
+
+| Level | You said | The agent may |
+|---|---|---|
+| `local` | Nothing about shipping | Edit, run checks, run the app locally |
+| `pr` | "open a PR", "ship it" | Also commit, push the task branch, open a PR |
+| `merge` | "merge it", "land it" | Also merge once readiness passes |
+
+Deploys, production data, and deletions stay with you at every level.
+
+## Install
+
+```bash
+./install.sh
+```
+
+It symlinks each skill into `~/.claude/skills` and `~/.codex/skills`, and stops without changing anything if a skill of the same name is already there.
+
+## Check
+
+```bash
+python3 -I check.py
+```
+
+It checks each skill's frontmatter, every relative link, and the prose rules (no em or en dashes, no curly quotes).
+
+## Rollout
+
+1. Prove one real journey by hand in one active repo.
+2. Use `nan-work` and `nan-prove` there, and fix what misfires.
+3. Add `nan-review`, `nan-resume`, and `nan-ship`.
+4. Add `nan-sketch` and `nan-learn`.
+5. Add `nan-council` and `nan-climb`.
+
+Track correction turns per task, first-pass acceptance, and bugs that escape to you or QA.
+
+## Left out on purpose
+
+Auto-merge, a separate planning skill, and formal verification. Add one when the same failure shows up twice and nothing here covers it.
+
+## Credit
+
+The approach follows [pstack](https://github.com/cursor/plugins/tree/main/pstack) by poteto. `nan-ship`, `nan-review`, and `nan-council` also build on ideas from `full-send`, `sol-loop`, and `council` in [tstack](https://github.com/t3dotgg/tstack). The text here is written from scratch.

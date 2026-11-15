@@ -1,0 +1,3 @@
+interface:
+  display_name: "Nan Resume"
+  short_description: "Rebuild state and list what waits on you"
