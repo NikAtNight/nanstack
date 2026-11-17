@@ -18,7 +18,7 @@ Eleven agent skills for shipping code you can trust. Proof comes before review, 
 | [`nan-council`](skills/nan-council/SKILL.md) | Two-model panel for judgment calls a run cannot settle: a grade, a pick, or a plan critique |
 | [`nan-climb`](skills/nan-climb/SKILL.md) | Improves one number toward a target, one measured change at a time |
 | [`unslop`](skills/unslop/SKILL.md) | Writing pass for every reply, doc, PR, ticket, and commit: short, plain, no AI tells |
-| [`frontend-design`](skills/frontend-design/SKILL.md) | Design, build, and visually verify production UI once a direction exists |
+| [`nan-design`](skills/nan-design/SKILL.md) | Design, build, and visually verify production UI once a direction exists |
 
 `nan-work` is the entry point and calls the others. Each one also runs alone.
 
