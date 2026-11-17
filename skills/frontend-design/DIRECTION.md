@@ -23,8 +23,8 @@ Done when the three lists exist and every preserve item has a reason tied to thi
 
 ## Proposing directions
 
-Write two or three directions. Each is structurally different: a different layout model,
-information hierarchy, or primary affordance. Two directions that share a layout and differ in
+Write at least three directions, and five to ten for a new brand, site, or app identity. Each is
+structurally different: a different layout model, information hierarchy, or primary affordance. Two directions that share a layout and differ in
 palette are one direction. Each proposal holds:
 
 - A name and a one-sentence thesis tying it to the brief and the audience.
