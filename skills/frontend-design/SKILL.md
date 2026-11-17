@@ -9,8 +9,8 @@ Take one approved visual direction through production implementation and verific
 product's `DESIGN.md` defines its identity, supplied references define the concrete target, the
 project's component library supplies the primitives, and browser screenshots are the evidence.
 Every visual choice has a stated reason tied to the brief or the contract; an unexplained default
-is a tell. This skill carries no house style, and the visual review it runs does not replace
-Argus code review.
+is a tell. The user's design defaults live in [TASTE.md](TASTE.md); the brief and the project's
+`DESIGN.md` override them. The visual review this skill runs does not replace code review.
 
 Throwaway exploration of structurally different options belongs to
 [nan-sketch](../nan-sketch/SKILL.md). This skill starts once a direction exists, and hands the
@@ -33,8 +33,8 @@ authorized. Ask clarifications once, bundled, and only when the read is ambiguou
 - A screenshot, Figma frame, mockup, or existing product was supplied: read it as a hierarchy and
   composition reference per [DIRECTION.md](DIRECTION.md) and write the preserve, adapt, reject
   list.
-- Unresolved: propose two or three structurally different directions per
-  [DIRECTION.md](DIRECTION.md). When the choice depends on how the options feel inside the real
+- Unresolved: propose structurally different directions per [DIRECTION.md](DIRECTION.md), shaped by
+  [TASTE.md](TASTE.md). When the choice depends on how the options feel inside the real
   app, hand the question to [nan-sketch](../nan-sketch/SKILL.md) and pick up again here with the
   winner.
 
@@ -110,6 +110,7 @@ Hold the screenshots against the approved direction, the references, and the con
 - component consistency
 - responsive behavior
 - interaction states and motion
+- the self-check in [TASTE.md](TASTE.md#self-check-for-step-7)
 
 Done when every difference is listed with its screen, viewport, and severity, or "none" is
 written with what was compared. A review-only request without repair authorization ends here:
