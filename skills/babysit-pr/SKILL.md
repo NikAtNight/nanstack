@@ -45,7 +45,7 @@ Restart `pr-wait` after pushing, after handling exit 1, and after resuming. With
 Act only on checks and comments newer than the latest push. Verify every bot or human finding against the source before changing code.
 
 - Fix real CI failures and real bugs at their cause. Distinguish repo failures from infrastructure flakes.
-- Keep all code edits on the primary authoring models (`gemini-4-neon` on `high` or `claude-opus-5-5` on `high`). If the current session runs `gpt-6.2-sol` or another peer-reviewer model, delegate edits to an approved authoring model.
+- Keep all code edits on the exact primary authoring models (`gemini-4-neon` with `thought_level: "high"` or `claude-opus-5-5` with `effort: "high"`, never a `-high` suffixed ID). If the current session runs `gpt-6.2-sol` or another peer-reviewer model, check availability and delegate edits to an approved authoring model; stop and report if unavailable.
 - Follow the test bar: a temporary repro that you run and then remove counts as proof. Commit a permanent test only when it is worth keeping long term. Do not add tests just to answer reviewers; decline unneeded test asks with a written reason citing the testing bar.
 - Read `.macroscope/check-run-agents/*.md` when present before replying to Macroscope findings. CodeRabbit is advisory: fix real bugs it catches, but never wait on it or hold readiness for it.
 - Reply with a written reason when dismissing false positives or declining out-of-scope suggestions, and resolve bot threads once answered. List declined follow-ups in the report.
@@ -67,4 +67,4 @@ If an overlapping PR makes this PR obsolete, stop monitoring, unwatch, and repor
 
 Stop when required checks are green, review threads are resolved or answered, no review requests changes, and the branch is up to date and mergeable (or when blocked on a user decision).
 
-Call `unwatch_pull_request` in T3 Code before replying. Confirm auto-merge is off. Never merge or close the PR. Report the PR URL, head SHA, check and review state, fixes pushed, dismissed or deferred comments, and what waits on the user.
+Call `unwatch_pull_request` in T3 Code before replying. **Push before reporting:** unpushed commits mean not done, so push the branch and confirm the PR head SHA matches local `HEAD` before any progress or done report. Confirm auto-merge is off. Never merge or close the PR. Report the PR URL, head SHA, check and review state, fixes pushed, dismissed or deferred comments, and what waits on the user.

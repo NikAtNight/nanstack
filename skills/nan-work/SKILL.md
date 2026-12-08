@@ -24,6 +24,8 @@ Done when all four lines are written and every acceptance example names what wil
 
 ## 2. Pick one branch
 
+**Branch check.** Before the first edit, confirm the worktree and branch belong to this task. Refuse to edit on `main` (or the default branch) or in the main checkout; fetch the latest `main` and start a new worktree and task branch off it first.
+
 Read the matching file and follow its steps in order.
 
 | The request is | Branch |
@@ -59,6 +61,7 @@ At the end of `nan-work`, you may run `nan-ship` automatically to commit, push t
 - The goal, restated in one line.
 - What changed, as a list of files with one line each.
 - The proof table from `nan-prove`.
+- **Skills used.** Which nanstack skills were actually invoked and whether each helped, plus any skipped and why.
 - Each decision you made for the user, and each open line still waiting.
 - Anything left running.
 
@@ -76,11 +79,12 @@ Deploys, production data, deleting data, and anything outside the repo stay with
 
 ## Model roles
 
-- **Code authoring.** Use Gemini 4 Neon (`gemini-4-neon`, `thought_level: "high"`, current default) or Claude Opus 5.5 (`claude-opus-5-5`, `effort: "high"`). Keep all code-writing work and coding subagents on these two models.
-- **Code review and council scoring.** Use GPT-6.2 Sol (`gpt-6.2-sol`, `reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) for `nan-review` and as a scoring reviewer on `nan-council`. Never use `gpt-6.2-sol` to write or edit code.
+- **Code authoring.** Use exact model IDs `gemini-4-neon` (`thought_level: "high"`, current default) or `claude-opus-5-5` (`effort: "high"`). Never use a `-high` suffixed model ID. Keep all code-writing work and coding subagents on these two models.
+- **Code review and council scoring.** Use `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) for `nan-review` and as a scoring reviewer on `nan-council`. Never use `gpt-6.2-sol` to write or edit code.
+- **Availability check.** Before any delegated run, verify each exact model ID is available; if one is unavailable, stop and report instead of switching to a guessed ID.
 - **No self-grading.** The model that wrote the code never scores it in `nan-council` or `nan-climb`. If it must sit anyway, mark it as the author and count its score for reference only.
-- **Peer reviewers and tiebreak.** Every other available model, including Grok (`cursor/grok-4.7@500k`), is only a peer reviewer or optional tiebreak seat on `nan-council`, never a code writer. Never route through a provider labeled for a client account.
+- **Peer reviewers and tiebreak.** Every other available model, including `cursor/grok-4.7@500k`, is only a peer reviewer or optional tiebreak seat on `nan-council`, never a code writer. Never route through a provider labeled for a client account.
 
 ## When the user corrects you
 
-Fix it. If a check could have caught the mistake, or you have now seen the same correction twice in this repo, offer the `nan-learn` skill at the end of your report.
+Fix it. If a check could have caught the mistake, or you have now seen the same correction twice in this repo, offer the `nan-learn` skill at the end of your report. Repo-specific rules belong in that repo's `AGENTS.md`, not in `nanstack` (see `nan-learn`).

@@ -57,6 +57,8 @@ All of these hold on the latest commit:
 - Each review thread is fixed or answered, and no review requests changes.
 - The branch is up to date with the base and the host reports it mergeable.
 
+**Push before reporting.** Unpushed commits mean not done. Before any progress or done report, push the branch and confirm the PR head SHA matches local `HEAD`.
+
 At `pr`, leave the PR open, confirm auto-merge is off, and report it ready. At `merge`, use the repo's merge method through branch protection as configured, stay until the host reports it merged, then remove the branch and worktree you created.
 
 ## Ask the user

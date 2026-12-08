@@ -10,10 +10,11 @@ product's `DESIGN.md` defines its identity, supplied references define the concr
 project's component library supplies the primitives, and browser screenshots are the evidence.
 Every visual choice has a stated reason tied to the brief or the contract; an unexplained default
 is a tell. The user's design defaults live in [TASTE.md](TASTE.md); the brief and the project's
-`DESIGN.md` override them. The visual review this skill runs does not replace code review. Every
-code edit in this skill, including implementation and repair passes, stays on the primary authoring
-models (`gemini-4-neon` on `high` or `claude-opus-5-5` on `high`); if the current session runs
-`gpt-6.2-sol` or another peer-reviewer model, delegate edits to an approved authoring model.
+`DESIGN.md` override them. The visual review this skill runs does not replace code review. Every code edit in this skill, including implementation and repair passes, stays on the exact
+primary authoring models (`gemini-4-neon` with `thought_level: "high"` or `claude-opus-5-5` with
+`effort: "high"`, never a `-high` suffixed ID); if the current session runs `gpt-6.2-sol` or
+another peer-reviewer model, check availability and delegate edits to an approved authoring model
+(stop and report if unavailable).
 
 Throwaway exploration of structurally different options belongs to
 [nan-sketch](../nan-sketch/SKILL.md). This skill starts once a direction exists, and hands the
