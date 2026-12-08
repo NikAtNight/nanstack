@@ -127,11 +127,13 @@ The user judges design by looking, never by reading a description or stats.
 - For a change, show before and after side by side with numbered markers on each difference.
 - Show a mock before building a new design, and a combined demo before building a merged pick.
 - For a new direction, offer many structurally different options, often 5 to 10, as light HTML
-  mocks; splitting them across two model families gives real variety. Expect a pick that combines
-  parts of several. "I hate all of these" means go bolder, not try again nearby.
+  mocks; splitting them across the two primary authoring models (Gemini 4 Neon on `high` and Claude
+  Opus 5.5 on `high`) gives real variety. Keep `gpt-6.2-sol` and other models in review-only roles.
+  Expect a pick that combines parts of several. "I hate all of these" means go bolder, not try
+  again nearby.
 - Keep a component gallery for a growing design system, so what exists can be seen at a glance.
 - No app release or store build until the user has seen screenshots of it.
-- Use the council to grade design against a fixed rubric when asked. 9 out of 10 is the usual bar.
+- Use the council to grade design against a fixed rubric when asked. A 9.0 median across non-author scoring seats is the usual bar.
 
 ## Self-check for step 7
 

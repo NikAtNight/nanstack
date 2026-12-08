@@ -9,7 +9,7 @@ Own one task from request to proof. Every branch ends at the same gate. The `nan
 
 ## 1. Pin the task
 
-Open your first reply with these four lines, then keep working.
+Open your first reply with these four lines, then keep working. If the repo or workspace rules require a plan and a stop for approval before code, post that plan after these lines and stop.
 
 - **Goal.** The user's problem in your own words, and who notices when it is solved.
 - **Acceptance.** One to five examples a user or a command can observe. "A monthly plan upgrades to yearly and the next invoice shows the yearly price" is an example. "Billing works" is a wish.
@@ -71,6 +71,13 @@ Write "not proven" beside any example without a PASS.
 | `merge` | "merge it", "land it" | Also merge once the readiness gate in `nan-ship` passes |
 
 Deploys, production data, deleting data, and anything outside the repo stay with the user at every level. Ask through the question tool.
+
+## Model roles
+
+- **Code authoring.** Use Gemini 4 Neon (`gemini-4-neon`, `thought_level: "high"`, current default) or Claude Opus 5.5 (`claude-opus-5-5`, `effort: "high"`). Keep all code-writing work and coding subagents on these two models.
+- **Code review and council scoring.** Use GPT-6.2 Sol (`gpt-6.2-sol`, `reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) for `nan-review` and as a scoring reviewer on `nan-council`. Never use `gpt-6.2-sol` to write or edit code.
+- **No self-grading.** The model that wrote the code never scores it in `nan-council` or `nan-climb`. If it must sit anyway, mark it as the author and count its score for reference only.
+- **Peer reviewers and tiebreak.** Every other available model, including Grok (`cursor/grok-4.7@500k`), is only a peer reviewer or optional tiebreak seat on `nan-council`, never a code writer. Never route through a provider labeled for a client account.
 
 ## When the user corrects you
 
