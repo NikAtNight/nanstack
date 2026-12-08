@@ -1,6 +1,6 @@
 ---
 name: nan-sketch
-description: Build throwaway variants so the user picks from running things. Use when the user says "sketch", "show me options", or "nan sketch", or when a layout, interaction, or state model has no reference to follow.
+description: Manual only; invoke only when the user says "sketch", "nan sketch", or asks to build throwaway variants to compare. Build runnable throwaway variants so the user picks from running things.
 ---
 
 # nan-sketch

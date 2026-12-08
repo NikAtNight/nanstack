@@ -1,6 +1,6 @@
 ---
 name: nan-council
-description: Multi-model panel for judgment calls a run cannot settle, such as design quality, a pick between options, or a plan. Use when the user says "council" or "nan council", asks for a grade or second opinions on a design, or when nan-climb needs a judged score.
+description: Manual only; invoke only when the user says "council" or "nan council", asks for a council grade or multi-model judgment panel, or when nan-climb runs a judged round. Multi-model panel for judgment calls a run cannot settle, such as design quality, a pick between options, or a plan.
 ---
 
 # nan-council

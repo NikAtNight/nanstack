@@ -1,6 +1,6 @@
 ---
 name: nan-design
-description: Design, build, and visually verify production UI. Use when asked to build a page, screen, or component where visual design matters, redesign or polish an existing interface, implement a mockup, screenshot, or Figma frame, or run a visual design review followed by repairs. Throwaway variants to pick a direction belong to nan-sketch.
+description: Design, build, and visually verify production UI. Trigger automatically on any UI work, including new pages, screens, or components, redesigns, polish, mockup or Figma implementation, and visual design reviews with repairs. Throwaway variants to pick a direction belong to nan-sketch.
 ---
 
 # Frontend design

@@ -1,6 +1,6 @@
 ---
 name: nan-climb
-description: Improve one number toward a target through a loop of single changes, each measured and then kept or reverted. Use when the user says "hill climb" or "nan climb", asks to get a score or metric up or down to a target, or wants a slow suite, page, or query made faster over several tries.
+description: Manual only; invoke only when the user asks for "hill climb", "nan climb", or an iterative metric climb. Improve one number toward a target through a loop of single changes, each measured and then kept or reverted.
 ---
 
 # nan-climb

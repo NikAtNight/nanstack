@@ -1,6 +1,6 @@
 # nanstack
 
-Eleven agent skills for shipping code you can trust. Proof comes before review, and each repo owns how its app gets verified.
+Twelve agent skills for shipping code you can trust. Proof comes before review, and each repo owns how its app gets verified.
 
 **Status: first draft.** No skill here has been run on a real task yet. Expect to edit each one after its first use.
 
@@ -15,6 +15,7 @@ Eleven agent skills for shipping code you can trust. Proof comes before review, 
 | [`nan-resume`](skills/nan-resume/SKILL.md) | Rebuilds the real state of in-flight work and lists what waits on you |
 | [`nan-learn`](skills/nan-learn/SKILL.md) | Turns a repeated correction into a repo check |
 | [`nan-ship`](skills/nan-ship/SKILL.md) | Takes proven work to an open PR or a merge |
+| [`babysit-pr`](skills/babysit-pr/SKILL.md) | Watches CI and review bots on an open PR, fixes failures and review findings, never merges or closes |
 | [`nan-council`](skills/nan-council/SKILL.md) | Multi-model panel for judgment calls a run cannot settle: a grade, a pick, or a plan critique |
 | [`nan-climb`](skills/nan-climb/SKILL.md) | Improves one number toward a target, one measured change at a time |
 | [`unslop`](skills/unslop/SKILL.md) | Writing pass for every reply, doc, PR, ticket, and commit: short, plain, no AI tells |
@@ -46,9 +47,9 @@ The skills hold no app-specific detail. A repo supplies three things:
 
 | Level | You said | The agent may |
 |---|---|---|
-| `local` | Nothing about shipping | Edit, run checks, run the app locally |
-| `pr` | "open a PR", "ship it" | Also commit, push the task branch, open a PR |
-| `merge` | "merge it", "land it" | Also merge once readiness passes |
+| `local` | Asked to keep changes local or not open a PR | Edit, run checks, run the app locally |
+| `pr` | Default at the end of `nan-work`, or "open a PR", "ship it" | Also commit, push the task branch, open a PR |
+| `merge` | Explicitly said "merge it" or "land it" for this work | Also merge once readiness passes |
 
 Deploys, production data, and deletions stay with you at every level.
 
@@ -91,4 +92,4 @@ Auto-merge, a separate planning skill, and formal verification. Add one when the
 
 ## Credit
 
-The approach follows [pstack](https://github.com/cursor/plugins/tree/main/pstack) by poteto. `nan-ship`, `nan-review`, and `nan-council` also build on ideas from `full-send`, `sol-loop`, and `council` in [tstack](https://github.com/t3dotgg/tstack). The text here is written from scratch.
+The approach and `unslop` adapt [pstack](https://github.com/cursor/plugins/tree/main/pstack) by poteto (MIT). `babysit-pr` (including `scripts/pr-wait`) adapts [tstack](https://github.com/t3dotgg/tstack) (MIT), and `nan-ship`, `nan-review`, and `nan-council` build on ideas from `full-send`, `sol-loop`, and `council` in `tstack`. See [NOTICE](NOTICE) for full license attributions.
