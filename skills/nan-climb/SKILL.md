@@ -15,9 +15,9 @@ Write these before touching anything:
 
 - **Metric.** One number, and which direction is better.
 - **Instrument.** What produces the number. See the two kinds below.
-- **Target.** The user's number when they give one.
+- **Target.** The user's number when they give one. For a judged climb, the default pass gate is a median of 9.0 or higher across the non-author scoring seats with no open high-severity findings.
 - **Budget.** The most attempts you will make. Default 10 for a measured metric and 5 for a judged one.
-- **Gate.** The checks that must stay green on every kept change, including the task's acceptance examples.
+- **Gate.** The checks that must stay green on every kept change, including the task's acceptance examples. For a judged climb, every reviewer's high and medium findings must be fixed or explicitly justified, and no high-severity finding may stay open. One strict reviewer's score is not a veto when the median across scoring seats is 9.0 or higher.
 
 | Kind | Instrument | Examples |
 |---|---|---|
@@ -30,7 +30,7 @@ When the user's complaint has no number yet, reproduce it first. "The API tests 
 
 Measured: run the command at least five times on unchanged code. Record the median as the baseline and the range as the wobble. Confirm the run counted its errors and did the work, since a fast failure looks like a win.
 
-Judged: write the rubric and the evidence recipe, then score the unchanged baseline twice with two separate fresh panels. The larger difference between the two panels, per criterion and in total, is the wobble.
+Judged: write the rubric (scored in 0.5 steps from 1.0 to 10.0) and the evidence recipe, then score the unchanged baseline twice with two separate fresh non-author panels per `nan-council`. Never let any model that wrote or edited the code score it: if Gemini 4 Neon wrote it, Claude Opus 5.5 (`effort: "high"`) and GPT-6.2 Sol (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode, review only) score it, with Grok (`cursor/grok-4.7@500k`) as optional tiebreak; if Claude Opus 5.5 wrote it, Gemini 4 Neon (`thought_level: "high"`) and GPT-6.2 Sol score it, with Grok as optional tiebreak; if both contributed, use non-author seats per `nan-council`. If an author must sit anyway, mark it as the author and count its score for reference only, never toward the median or gate. Keep the same set of scoring models across comparable rounds. If a scoring model becomes unavailable, produces no valid scores after one retry, or seat eligibility changes, treat the instrument as changed: re-score the retained head and any commit still eligible to ship with the new panel, remeasure wobble, and reset the drop streak before counting a gain. The larger difference between the two baseline panels, per criterion and in total, is the wobble.
 
 After this step the command, the rubric, and the evidence recipe do not change. A climb with a changed instrument starts over.
 
@@ -49,27 +49,29 @@ Read it before each attempt.
 ## 4. Loop
 
 1. **Hypothesis.** Name the mechanism and what it should move. "The suite rebuilds the database per file, so one shared setup should cut minutes" is a hypothesis. "Try caching" is a guess. For a judged metric, name the rubric criterion the change targets.
-2. **One change**, as small as the hypothesis allows.
-3. **Measure** with the frozen instrument, and run the gate. A judged measurement uses a fresh panel that has seen no earlier score.
-4. **Keep** the change when the gain is larger than the wobble and the gate is green, and commit it alone. Otherwise **revert** it in full.
+2. **One change**, as small as the hypothesis allows. Code edits stay on the primary authoring models (`gemini-4-neon` on `high` or `claude-opus-5-5` on `high`). If the current session runs `gpt-6.2-sol` or another peer-reviewer model, delegate the edit to an approved authoring model instead of editing directly.
+3. **Measure** with the frozen instrument, and run the gate. A judged measurement uses a fresh non-author panel that has seen no earlier score, taking the median across scoring seats (excluding any author reference score).
+4. **Keep** the change when the gate is green and either the gain is larger than the wobble or the candidate meets the target (including the judged pass gate of 9.0 or higher with no open high-severity findings and all high and medium findings fixed or justified), and commit it alone. Track the best-scoring commit. Otherwise **revert** it in full. Check completion against the retained commit.
 5. **Log** the row either way.
 
-Independent hypotheses can run in parallel, each in its own worktree, each measured against the same baseline.
+Independent hypotheses can run in parallel, each in its own worktree, each measured against the same baseline. Keep code-writing workers on the primary authoring models (`gemini-4-neon` on `high` or `claude-opus-5-5` on `high`), never `gpt-6.2-sol` or peer-reviewer models.
 
-## 5. Plateaus
+## 5. Plateaus and churn stop
 
 After two reverts in a row, change the kind of idea. Reread the code or the evidence, combine two near misses, or try something larger. Correctness and simplicity outrank the number. A gain that breaks behavior gets reverted, and a simpler version that scores the same is worth keeping.
 
+**Churn stop (judged climb).** A round counts as a drop when its scoring-seat median is lower than the commit it changed (the prior kept head, or the preceding round when changes were not reverted). If the median drops two rounds in a row, stop climbing immediately. The churn stop takes precedence over the plateau rule. Return to the highest-scoring commit that clears the behavior and findings gates (no open high-severity findings and all high and medium findings fixed or justified) and ship it (through `nan-ship` at `pr` or `merge` authority) with a short note explaining why the climb stopped. If no commit clears those gates, stop and report the blocker instead of shipping.
+
 ## 6. Stop
 
-Stop when the target is met, the budget is spent, or the ideas left are not worth their cost. The target stays where the user put it. Stopping short is reported as stopping short.
+Stop when the target is met, the churn stop triggers, the budget is spent, or the ideas left are not worth their cost. For a judged climb, the pass gate is met when the median across non-author scoring seats is 9.0 or higher with no open high-severity findings and every reviewer's high and medium findings fixed or explicitly justified. The target stays where the user put it. Stopping short is reported as stopping short.
 
 For a judged metric, show the user the before and after captures at the end. The panel's score is evidence for them, and the call is theirs.
 
 ## Report
 
 - Metric, target, and instrument.
-- Baseline to final, with the wobble beside it.
-- Attempts kept and reverted, and each kept change in one line.
+- Baseline to final, with the wobble beside it, and the best-scoring commit with the stop reason when a churn stop triggered.
+- Attempts kept and reverted, each kept change in one line, and for judged climbs every high and medium finding's disposition (fixed or justified).
 - The log path and the branch.
 - The best idea you did not try.
