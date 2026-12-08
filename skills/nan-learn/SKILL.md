@@ -40,6 +40,8 @@ Keep a table in `AGENTS.md` that pairs each rule with what enforces it. Delete t
 
 ## When the lesson is about the skills
 
+Repo-specific rules belong in that repo's `AGENTS.md`, not in `nanstack`. Examples: run iOS checks only on T3 Code's built-in simulator; never print `.dev.vars`, DSNs, or tokens.
+
 When the lesson is about how agents work across repos, propose an edit to the nan skill it belongs in. Show the diff and wait for approval. A skill edit ships on its own, apart from any feature work.
 
 **Reply.** The class, its evidence, the level you picked, why a higher level did not work, and the failing-then-passing output.

@@ -1,6 +1,6 @@
 ---
 name: nan-sketch
-description: Build throwaway variants so the user picks from running things. Use when the user says "sketch", "show me options", or "nan sketch", or when a layout, interaction, or state model has no reference to follow.
+description: Manual only; invoke only when the user says "sketch", "nan sketch", or asks to build throwaway variants to compare. Build runnable throwaway variants so the user picks from running things.
 ---
 
 # nan-sketch
@@ -20,7 +20,7 @@ Each variant takes a different position on the question. Everything else stays e
 
 Keep sketches out of product paths. Use a scratch folder, a standalone HTML file, or a throwaway route in a separate worktree. For logic, use small scripts that run against the same inputs.
 
-Independent variants can go to one subagent each, each in its own folder. Keep all code writing, both direct edits and subagents, on the primary authoring models (`gemini-4-neon` on `high` or `claude-opus-5-5` on `high`). If the current session runs `gpt-6.2-sol` or another peer-reviewer model, delegate the edits to an approved authoring model. Never delegate code writing to `gpt-6.2-sol` or to peer-reviewer models.
+Independent variants can go to one subagent each, each in its own folder. Keep all code writing, both direct edits and subagents, on the exact primary authoring models (`gemini-4-neon` with `thought_level: "high"` or `claude-opus-5-5` with `effort: "high"`, never a `-high` suffixed ID). Check availability before delegating; if unavailable, stop and report instead of guessing an ID. If the current session runs `gpt-6.2-sol` or another peer-reviewer model, delegate edits to an approved authoring model. Never delegate code writing to `gpt-6.2-sol` or to peer-reviewer models.
 
 Done when every variant runs.
 

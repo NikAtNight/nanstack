@@ -1,6 +1,6 @@
 ---
 name: nan-council
-description: Multi-model panel for judgment calls a run cannot settle, such as design quality, a pick between options, or a plan. Use when the user says "council" or "nan council", asks for a grade or second opinions on a design, or when nan-climb needs a judged score.
+description: Manual only; invoke only when the user says "council" or "nan council", asks for a council grade or multi-model judgment panel, or when nan-climb runs a judged round. Multi-model panel for judgment calls a run cannot settle, such as design quality, a pick between options, or a plan.
 ---
 
 # nan-council
@@ -35,18 +35,20 @@ Leave out your own opinion, earlier scores, and the other member's output. A mem
 
 ## 4. Convene
 
-Start the scoring seats in parallel, read-only, at high reasoning or thought effort unless the user names members. First identify every model that wrote or edited the work under review. No contributing author takes a scoring seat:
+Start the scoring seats in parallel, read-only, at high reasoning or thought effort unless the user names members. Use exact model IDs (`gemini-4-neon` with `thought_level: "high"`, `claude-opus-5-5` with `effort: "high"`, `gpt-6.2-sol` with `reasoningEffort: "high"` and `serviceTier: "priority"` fast mode, and `cursor/grok-4.7@500k`); never use a `-high` suffixed model ID. Before a run, check each planned model ID is available via `orchestrator_capabilities` (or the harness's model list). If a required model is unavailable, stop and report it instead of switching to a guessed ID.
 
-- **Gemini 4 Neon wrote it:** Claude Opus 5.5 (`claude-opus-5-5`, `effort: "high"`) and GPT-6.2 Sol (`gpt-6.2-sol`, `reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) take the scoring seats.
-- **Claude Opus 5.5 wrote it:** Gemini 4 Neon (`gemini-4-neon`, `thought_level: "high"`) and GPT-6.2 Sol (`gpt-6.2-sol`, `reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) take the scoring seats.
-- **Both Gemini 4 Neon and Claude Opus 5.5 contributed:** GPT-6.2 Sol (`high`, fast mode) and Grok (`cursor/grok-4.7@500k`) or another non-author peer model take the scoring seats.
-- **No model authored it (external design, doc, or plan):** Gemini 4 Neon (`thought_level: "high"`) and Claude Opus 5.5 (`effort: "high"`) take the primary seats, with GPT-6.2 Sol (`high`, fast mode) eligible as an additional scoring seat.
+First identify every model that wrote or edited the work under review. No contributing author takes a scoring seat:
 
-GPT-6.2 Sol is strictly review-only and never writes code, but it sits on the council as a scoring reviewer. When a Cursor route exists, Grok (`cursor/grok-4.7@500k`) may sit in a demoted optional tiebreak seat. Other available models may join as peer reviewers when asked, never as code writers.
+- **Gemini 4 Neon (`gemini-4-neon`) wrote it:** `claude-opus-5-5` (`effort: "high"`) and `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) take the scoring seats.
+- **Claude Opus 5.5 (`claude-opus-5-5`) wrote it:** `gemini-4-neon` (`thought_level: "high"`) and `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) take the scoring seats.
+- **Both `gemini-4-neon` and `claude-opus-5-5` contributed:** `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) and `cursor/grok-4.7@500k` or another available non-author peer model take the scoring seats.
+- **No model authored it (external design, doc, or plan):** `gemini-4-neon` (`thought_level: "high"`) and `claude-opus-5-5` (`effort: "high"`) take the primary seats, with `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) eligible as an additional scoring seat.
 
-In T3 Code, resolve models with `orchestrator_capabilities` and start each with `delegate_task`. Elsewhere use the harness's subagent tool. Prefer a provider instance that serves `cursor/` models for the Grok tiebreak seat. Never seat a member through a provider labeled for a client account. With no Grok route, run the two scoring seats and say so in the report.
+`gpt-6.2-sol` is strictly review-only and never writes code, but it sits on the council as a scoring reviewer. When a Cursor route exists, `cursor/grok-4.7@500k` may sit in a demoted optional tiebreak seat. Other available models may join as peer reviewers when asked, never as code writers.
 
-When a scoring member cannot be reached, say so and run with the remaining non-author seats. A substitute from the same family as another seated member is not an independent second opinion. If any contributing author model must sit anyway, mark it as the author in the report and count its score for reference only, never toward the median or any pass gate.
+In T3 Code, resolve models with `orchestrator_capabilities` and start each with `delegate_task`. Elsewhere use the harness's subagent tool. Prefer a provider instance that serves `cursor/` models for the `cursor/grok-4.7@500k` tiebreak seat. Never seat a member through a provider labeled for a client account. With no Cursor route for the optional tiebreak seat, run the two scoring seats and say so in the report.
+
+If a required scoring model is unavailable, stop and report it rather than guessing an ID or silently substituting from the same family. If any contributing author model must sit anyway by explicit user request, mark it as the author in the report and count its score for reference only, never toward the median or any pass gate.
 
 While they work, keep off the files they are reading. Check each result against the evidence as it arrives.
 

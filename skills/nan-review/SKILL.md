@@ -5,7 +5,7 @@ description: Independent challenge of a risky change, with each finding labeled 
 
 # nan-review
 
-A fresh reviewer tries to break the change. The review produces findings. Fixes happen afterward by an authoring model (`gemini-4-neon` on `high` or `claude-opus-5-5` on `high`), and only when the caller has authority to edit. Reviewers never write code.
+A fresh reviewer tries to break the change. The review produces findings. Fixes happen afterward by an authoring model (`gemini-4-neon` with `thought_level: "high"` or `claude-opus-5-5` with `effort: "high"`), and only when the caller has authority to edit. Reviewers never write code.
 
 ## 1. Pin the scope
 
@@ -15,9 +15,9 @@ Write the intent in one or two sentences, the acceptance examples, and what is o
 
 ## 2. Start one reviewer
 
-Use one reviewer with fresh context, defaulting to GPT-6.2 Sol (`gpt-6.2-sol`) at `high` reasoning effort on fast mode (`serviceTier: "priority"`). GPT-6.2 Sol is strictly review-only (code review in `nan-review` and scoring in `nan-council`) and must never be delegated to write or edit code. In T3 Code, resolve the model with `orchestrator_capabilities` and start it with `delegate_task`. Never route through a provider labeled for a client account. Elsewhere use the harness's subagent tool.
+Use one reviewer with fresh context, defaulting to `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode). Use exact model IDs (`gemini-4-neon` with `thought_level: "high"`, `claude-opus-5-5` with `effort: "high"`, `gpt-6.2-sol` with `reasoningEffort: "high"` and `serviceTier: "priority"`); never use a `-high` suffixed model ID. `gpt-6.2-sol` is strictly review-only (code review in `nan-review` and scoring in `nan-council`) and must never be delegated to write or edit code.
 
-When `gpt-6.2-sol` is unavailable, or when an additional peer review is wanted, pick a peer reviewer from a different model family than the author, such as the other primary model if different from the author, Grok (`cursor/grok-4.7@500k`), `claude-sonnet-5-5`, or another available model. When only the author's family is available, use it and say so in the report.
+Before starting a run, check with `orchestrator_capabilities` (or the harness's model list) that the exact model ID is available, then start it with `delegate_task` in T3 Code or the harness's subagent tool elsewhere. Never route through a provider labeled for a client account. If the planned model is unavailable, stop and report it instead of switching to a guessed ID. When an additional peer review is requested, pick an available cross-family peer reviewer such as the other primary authoring model if different from the author, `cursor/grok-4.7@500k`, or `claude-sonnet-5-5`.
 
 Send this brief, filled in:
 
@@ -53,7 +53,7 @@ R1 [blocker|should|nit] [proven|argued] <file>:<line> <claim>. Fix: <suggestion>
 
 Give each finding one disposition: fixed, disagreed with evidence, or declined as out of scope. Declined findings go on a follow-up list.
 
-When fixing, make the smallest change, and add one focused test that fails without it.
+When fixing, make the smallest change and prove it with a run. A temporary repro that is run and then removed counts as proof. Add a permanent test only when it is worth keeping long term; do not add tests just to answer reviewers.
 
 ## 4. Rounds
 

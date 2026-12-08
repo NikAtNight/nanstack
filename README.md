@@ -1,6 +1,6 @@
 # nanstack
 
-Eleven agent skills for shipping code you can trust. Proof comes before review, and each repo owns how its app gets verified.
+Twelve agent skills for shipping code you can trust. Proof comes before review, and each repo owns how its app gets verified.
 
 **Status: first draft.** No skill here has been run on a real task yet. Expect to edit each one after its first use.
 
@@ -15,6 +15,7 @@ Eleven agent skills for shipping code you can trust. Proof comes before review, 
 | [`nan-resume`](skills/nan-resume/SKILL.md) | Rebuilds the real state of in-flight work and lists what waits on you |
 | [`nan-learn`](skills/nan-learn/SKILL.md) | Turns a repeated correction into a repo check |
 | [`nan-ship`](skills/nan-ship/SKILL.md) | Takes proven work to an open PR or a merge |
+| [`babysit-pr`](skills/babysit-pr/SKILL.md) | Watches CI and review bots on an open PR, fixes failures and review findings, never merges or closes |
 | [`nan-council`](skills/nan-council/SKILL.md) | Multi-model panel for judgment calls a run cannot settle: a grade, a pick, or a plan critique |
 | [`nan-climb`](skills/nan-climb/SKILL.md) | Improves one number toward a target, one measured change at a time |
 | [`unslop`](skills/unslop/SKILL.md) | Writing pass for every reply, doc, PR, ticket, and commit: short, plain, no AI tells |
@@ -46,18 +47,18 @@ The skills hold no app-specific detail. A repo supplies three things:
 
 | Level | You said | The agent may |
 |---|---|---|
-| `local` | Nothing about shipping | Edit, run checks, run the app locally |
-| `pr` | "open a PR", "ship it" | Also commit, push the task branch, open a PR |
-| `merge` | "merge it", "land it" | Also merge once readiness passes |
+| `local` | Asked to keep changes local or not open a PR | Edit, run checks, run the app locally |
+| `pr` | Default at the end of `nan-work`, or "open a PR", "ship it" | Also commit, push the task branch, open a PR |
+| `merge` | Explicitly said "merge it" or "land it" for this work | Also merge once readiness passes |
 
 Deploys, production data, and deletions stay with you at every level.
 
 ## Model roles
 
-- **Authoring.** Gemini 4 Neon (`gemini-4-neon`, `thought_level: "high"`, current default) and Claude Opus 5.5 (`claude-opus-5-5`, `effort: "high"`). Keep all code writing on these two models.
-- **Code review (`nan-review`).** GPT-6.2 Sol (`gpt-6.2-sol`, `reasoningEffort: "high"`, `serviceTier: "priority"` fast mode). Review only, never writes code.
-- **Council (`nan-council`) and judged climbs (`nan-climb`).** No self-grading. The model that wrote the code does not score it. If Gemini 4 Neon wrote it, Claude Opus 5.5 (`effort: "high"`) and GPT-6.2 Sol (`reasoningEffort: "high"`, `serviceTier: "priority"`, review only) take the scoring seats. If Claude Opus 5.5 wrote it, Gemini 4 Neon (`thought_level: "high"`) and GPT-6.2 Sol score it. Grok (`cursor/grok-4.7@500k`) is the optional tiebreak seat when a Cursor route exists. If the author must sit anyway, its score is reference only and never counts toward the gate. Reviewers score in 0.5 steps. A judged climb passes at a 9.0 or higher median across scoring seats with no open high-severity findings (and all high and medium findings fixed or justified), and stops on two consecutive median drops to ship the best-scoring commit.
-- **Peer reviewers.** Every other available model is only a peer reviewer or optional tiebreak seat, never a code writer. Never route through a provider labeled for a client account.
+- **Authoring.** Exact IDs `gemini-4-neon` (`thought_level: "high"`, current default) and `claude-opus-5-5` (`effort: "high"`). Never use a `-high` suffixed model ID. Keep all code writing on these two models.
+- **Code review (`nan-review`).** `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode). Review only, never writes code.
+- **Council (`nan-council`) and judged climbs (`nan-climb`).** No self-grading. The model that wrote the code does not score it. If `gemini-4-neon` wrote it, `claude-opus-5-5` (`effort: "high"`) and `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"`, review only) take the scoring seats. If `claude-opus-5-5` wrote it, `gemini-4-neon` (`thought_level: "high"`) and `gpt-6.2-sol` score it. `cursor/grok-4.7@500k` is the optional tiebreak seat when a Cursor route exists. If the author must sit anyway, its score is reference only and never counts toward the gate. Reviewers score in 0.5 steps. A judged climb passes at a 9.0 or higher median across scoring seats with no open high-severity findings (and all high and medium findings fixed or justified), and stops on two consecutive median drops to ship the best-scoring commit.
+- **Availability and peer reviewers.** Before a run, check each exact model ID is available; if one is unavailable, stop and report instead of switching to a guessed ID. Every other available model is only a peer reviewer or optional tiebreak seat, never a code writer. Never route through a provider labeled for a client account.
 
 ## Install
 
@@ -91,4 +92,4 @@ Auto-merge, a separate planning skill, and formal verification. Add one when the
 
 ## Credit
 
-The approach follows [pstack](https://github.com/cursor/plugins/tree/main/pstack) by poteto. `nan-ship`, `nan-review`, and `nan-council` also build on ideas from `full-send`, `sol-loop`, and `council` in [tstack](https://github.com/t3dotgg/tstack). The text here is written from scratch.
+The approach and `unslop` adapt [pstack](https://github.com/cursor/plugins/tree/main/pstack) by poteto (MIT). `babysit-pr` (including `scripts/pr-wait`) adapts [tstack](https://github.com/t3dotgg/tstack) (MIT), and `nan-ship`, `nan-review`, and `nan-council` build on ideas from `full-send`, `sol-loop`, and `council` in `tstack`. See [NOTICE](NOTICE) for full license attributions.

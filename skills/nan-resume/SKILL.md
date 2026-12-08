@@ -1,6 +1,6 @@
 ---
 name: nan-resume
-description: Rebuild the real state of in-flight work and list what is waiting on the user. Use when the user asks "where did I leave off", "what's left", or "is this done", says "nan resume", pauses work, or hands over a branch, PR, or thread another agent started.
+description: Rebuild the real state of in-flight work and list what is waiting on the user. Trigger automatically whenever picking up an existing branch, PR, worktree, or thread, or when asked where work stands.
 ---
 
 # nan-resume
