@@ -1,6 +1,6 @@
 ---
 name: nan-prove
-description: Prove a change by running the repo's checks and the changed user journey on the current head. Use when the user says "prove it" or "nan prove", asks to run the app and test a change, or another nan skill needs proof before reporting done.
+description: Prove a change by running the repo's checks and the changed user journey on the current head. Trigger automatically before any "done" report, as well as when asked to prove or test a change.
 ---
 
 # nan-prove
@@ -30,6 +30,8 @@ Take the acceptance examples from `nan-work`. When called alone, derive them fro
 ## 3. Static and behavior checks
 
 Run the same commands CI runs, narrowest first. When a failure looks unrelated, run that check on the base commit in a separate worktree before you call it pre-existing.
+
+**Test bar.** A temporary repro script or test that is run on the current head and then removed counts as proof; record the command and observed output in the report. Add a permanent test only when it is worth keeping long term. Do not add tests just to answer reviewers.
 
 ## 4. Runtime journey
 

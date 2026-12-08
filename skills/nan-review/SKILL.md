@@ -53,7 +53,7 @@ R1 [blocker|should|nit] [proven|argued] <file>:<line> <claim>. Fix: <suggestion>
 
 Give each finding one disposition: fixed, disagreed with evidence, or declined as out of scope. Declined findings go on a follow-up list.
 
-When fixing, make the smallest change, and add one focused test that fails without it.
+When fixing, make the smallest change and prove it with a run. A temporary repro that is run and then removed counts as proof. Add a permanent test only when it is worth keeping long term; do not add tests just to answer reviewers.
 
 ## 4. Rounds
 

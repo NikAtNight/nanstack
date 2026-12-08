@@ -1,6 +1,6 @@
 ---
 name: nan-work
-description: Entry point for nanstack. Use when the user says "nan" or "nan work", or asks for a bug fix, feature, UI change, refactor, or investigation "with nanstack".
+description: Default workflow for any coding task, including bug fixes, features, refactors, UI changes, and investigations. Trigger automatically on coding requests without waiting for "nan" or "with nanstack".
 ---
 
 # nan-work
@@ -42,6 +42,8 @@ Two requests go to their own skills. A judgment call with no run that could sett
 
 Run the `nan-prove` skill against the acceptance examples from step 1. An edit after a proof resets it, so prove the final head.
 
+**Test bar.** A temporary repro that is run on the current head and then removed counts as proof. Add a permanent test only when it is worth keeping long term. Do not add tests just to answer reviewers.
+
 Done when every acceptance example has a result of PASS, FAIL, BLOCKED, or NOT RUN with a reason.
 
 ## 4. Review when the change is risky
@@ -50,7 +52,7 @@ Run the `nan-review` skill when the diff touches money, authentication or permis
 
 ## 5. Ship to your authority level
 
-At `pr` or `merge`, run the `nan-ship` skill. At `local`, leave the work uncommitted.
+At the end of `nan-work`, you may run `nan-ship` automatically to commit, push the task branch, and open a PR unless the user asked to keep changes local. At `local`, leave the work uncommitted. Merging always requires explicit user words for that work.
 
 ## 6. Report
 
@@ -66,9 +68,9 @@ Write "not proven" beside any example without a PASS.
 
 | Level | The user said | You may |
 |---|---|---|
-| `local` | Nothing about shipping. This is the default. | Edit files, run checks, run the app locally |
-| `pr` | "open a PR", "ship it", "stop at the PR" | Also commit, push this task's branch, and open a PR |
-| `merge` | "merge it", "land it" | Also merge once the readiness gate in `nan-ship` passes |
+| `local` | User asked to keep changes local or not open a PR | Edit files, run checks, run the app locally, leave work uncommitted |
+| `pr` | Default at the end of `nan-work`, or user said "open a PR", "ship it", "stop at the PR" | Also commit, push this task's branch, and open a PR through `nan-ship` |
+| `merge` | User explicitly said "merge it" or "land it" for this work | Also merge once the readiness gate in `nan-ship` passes |
 
 Deploys, production data, deleting data, and anything outside the repo stay with the user at every level. Ask through the question tool.
 
