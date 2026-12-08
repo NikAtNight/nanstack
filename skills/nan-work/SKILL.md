@@ -9,7 +9,7 @@ Own one task from request to proof. Every branch ends at the same gate. The `nan
 
 ## 1. Pin the task
 
-Open your first reply with these four lines, then keep working.
+Open your first reply with these four lines, then keep working. If the repo or workspace rules require a plan and a stop for approval before code, post that plan after these lines and stop.
 
 - **Goal.** The user's problem in your own words, and who notices when it is solved.
 - **Acceptance.** One to five examples a user or a command can observe. "A monthly plan upgrades to yearly and the next invoice shows the yearly price" is an example. "Billing works" is a wish.
