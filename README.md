@@ -15,7 +15,7 @@ Eleven agent skills for shipping code you can trust. Proof comes before review, 
 | [`nan-resume`](skills/nan-resume/SKILL.md) | Rebuilds the real state of in-flight work and lists what waits on you |
 | [`nan-learn`](skills/nan-learn/SKILL.md) | Turns a repeated correction into a repo check |
 | [`nan-ship`](skills/nan-ship/SKILL.md) | Takes proven work to an open PR or a merge |
-| [`nan-council`](skills/nan-council/SKILL.md) | Two-model panel for judgment calls a run cannot settle: a grade, a pick, or a plan critique |
+| [`nan-council`](skills/nan-council/SKILL.md) | Multi-model panel for judgment calls a run cannot settle: a grade, a pick, or a plan critique |
 | [`nan-climb`](skills/nan-climb/SKILL.md) | Improves one number toward a target, one measured change at a time |
 | [`unslop`](skills/unslop/SKILL.md) | Writing pass for every reply, doc, PR, ticket, and commit: short, plain, no AI tells |
 | [`nan-design`](skills/nan-design/SKILL.md) | Design, build, and visually verify production UI once a direction exists |
@@ -51,6 +51,13 @@ The skills hold no app-specific detail. A repo supplies three things:
 | `merge` | "merge it", "land it" | Also merge once readiness passes |
 
 Deploys, production data, and deletions stay with you at every level.
+
+## Model roles
+
+- **Authoring.** Gemini 4 Neon (`gemini-4-neon`, `thought_level: "high"`, current default) and Claude Opus 5.5 (`claude-opus-5-5`, `effort: "high"`). Keep all code writing on these two models.
+- **Code review (`nan-review`).** GPT-6.2 Sol (`gpt-6.2-sol`, `reasoningEffort: "high"`, `serviceTier: "priority"` fast mode). Review only, never writes code.
+- **Council (`nan-council`) and judged climbs (`nan-climb`).** No self-grading. The model that wrote the code does not score it. If Gemini 4 Neon wrote it, Claude Opus 5.5 (`effort: "high"`) and GPT-6.2 Sol (`reasoningEffort: "high"`, `serviceTier: "priority"`, review only) take the scoring seats. If Claude Opus 5.5 wrote it, Gemini 4 Neon (`thought_level: "high"`) and GPT-6.2 Sol score it. Grok (`cursor/grok-4.7@500k`) is the optional tiebreak seat when a Cursor route exists. If the author must sit anyway, its score is reference only and never counts toward the gate. Reviewers score in 0.5 steps. A judged climb passes at a 9.0 or higher median across scoring seats with no open high-severity findings (and all high and medium findings fixed or justified), and stops on two consecutive median drops to ship the best-scoring commit.
+- **Peer reviewers.** Every other available model is only a peer reviewer or optional tiebreak seat, never a code writer. Never route through a provider labeled for a client account.
 
 ## Install
 

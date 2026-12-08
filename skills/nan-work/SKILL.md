@@ -72,6 +72,13 @@ Write "not proven" beside any example without a PASS.
 
 Deploys, production data, deleting data, and anything outside the repo stay with the user at every level. Ask through the question tool.
 
+## Model roles
+
+- **Code authoring.** Use Gemini 4 Neon (`gemini-4-neon`, `thought_level: "high"`, current default) or Claude Opus 5.5 (`claude-opus-5-5`, `effort: "high"`). Keep all code-writing work and coding subagents on these two models.
+- **Code review and council scoring.** Use GPT-6.2 Sol (`gpt-6.2-sol`, `reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) for `nan-review` and as a scoring reviewer on `nan-council`. Never use `gpt-6.2-sol` to write or edit code.
+- **No self-grading.** The model that wrote the code never scores it in `nan-council` or `nan-climb`. If it must sit anyway, mark it as the author and count its score for reference only.
+- **Peer reviewers and tiebreak.** Every other available model, including Grok (`cursor/grok-4.7@500k`), is only a peer reviewer or optional tiebreak seat on `nan-council`, never a code writer. Never route through a provider labeled for a client account.
+
 ## When the user corrects you
 
 Fix it. If a check could have caught the mistake, or you have now seen the same correction twice in this repo, offer the `nan-learn` skill at the end of your report.
