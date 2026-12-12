@@ -51,7 +51,7 @@ Read it before each attempt.
 ## 4. Loop
 
 1. **Hypothesis.** Name the mechanism and what it should move. "The suite rebuilds the database per file, so one shared setup should cut minutes" is a hypothesis. "Try caching" is a guess. For a judged metric, name the rubric criterion the change targets.
-2. **One change**, as small as the hypothesis allows. Follow the [model roles](../nan-work/SKILL.md#model-roles). Give performance improvements to Gemini and other delegated edits to Opus.
+2. **One change**, as small as the hypothesis allows. Follow the [model roles](../nan-work/SKILL.md#model-roles).
 3. **Measure** with the frozen instrument, and run the gate. A judged measurement uses a fresh non-author panel that has seen no earlier score, taking the median across scoring seats (excluding any author reference score).
 4. **Keep** the change when the gate is green and either the gain is larger than the wobble or the candidate meets the target (including the judged pass gate of 9.0 or higher with no open high-severity findings and all high and medium findings fixed or justified), and save the result. Track the best passing version. Otherwise undo only this attempt. Check completion against the retained version.
 5. **Log** the row either way.

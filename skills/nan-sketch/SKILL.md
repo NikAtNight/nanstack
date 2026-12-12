@@ -20,7 +20,7 @@ Use the requested count, including a single demo when requested. Each variant ta
 
 Keep sketches out of product paths. Use a scratch folder, a standalone HTML file, or a throwaway route in a separate worktree. For logic, use small scripts that run against the same inputs.
 
-Independent variants can go to one subagent each, each in its own folder. Follow the [model roles](../nan-work/SKILL.md#model-roles) for direct edits and delegation. Use Gemini for performance experiments and Opus for other delegated variants.
+Independent variants can go to one subagent each, each in its own folder. Follow the [model roles](../nan-work/SKILL.md#model-roles) for direct edits and delegation.
 
 Done when every variant runs.
 

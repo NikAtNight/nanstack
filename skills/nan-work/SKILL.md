@@ -96,17 +96,19 @@ A skill selects a procedure. It cannot grant permission. Commit, push, open a PR
 
 ## Model roles
 
-| Work | Model | High setting |
-|---|---|---|
-| Default lead and direct edits | GPT-6.3 Astra `gpt-6.3-astra` | `reasoningEffort: "high"` |
-| Performance improvements | Gemini 4 Neon `gemini-4-neon` | `thought_level: "high"` |
-| All other delegated work, including code review | Claude Opus 5.5 `claude-opus-5-5` | `effort: "high"` |
+Use the roles named in the request or the host's active instructions. For unspecified roles, use these defaults.
 
-When the goal is better performance, give Gemini the investigation and edits, even on a single task. Examples include reducing latency, memory use, or build time. On a mixed task, send only the performance work to Gemini. Running a benchmark to check a feature does not change who builds it.
+| Role | Default |
+|---|---|
+| Lead | The current session handles investigation and direct edits. |
+| Performance | The lead investigates and improves latency, memory use or build time. |
+| Worker | Use the host's default subagent for permitted delegation. |
+| Reviewer | Start a separate read-only worker in a fresh context. |
+| Council | Choose up to three distinct authorized models. A grade needs at least two independent scorers. |
 
-For [council](../nan-council/SKILL.md) and judged climbs, use all three models and exclude authors from scoring.
+If a performance specialist is configured, assign only performance work to it. Running a benchmark to check a feature leaves the feature with its original owner. Use the same [council](../nan-council/SKILL.md) rules for judged climbs. Authors never score their own work.
 
-Before delegating, check the required models and settings with `orchestrator_capabilities` in T3 Code or the host's model list elsewhere. Use the exact IDs above and pass effort separately. Never append `-high` or use a client account. If a required model or setting is unavailable, report it and stop that part of the task without substituting another model.
+Check the host's capabilities and account permissions before delegating. Honor configured model IDs and effort settings exactly. If a required model, setting or independent agent is unavailable, name the blocker and continue only the unaffected work. Never substitute a model or present a self-review as independent.
 
 ## When the user corrects you
 

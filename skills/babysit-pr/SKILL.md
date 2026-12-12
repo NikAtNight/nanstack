@@ -9,18 +9,18 @@ Watch through CI and reviews. Never merge, enable auto-merge or close a PR in th
 
 ## 1. Waiting
 
-Never write a custom watcher, polling loop, or `sleep` loop. Use one watcher per PR: `watch_pull_request` in T3 Code, or `scripts/pr-wait` everywhere else. Never run both on the same PR, because every watcher on a GitHub account shares one rate limit.
+Never write a custom watcher, polling loop, or `sleep` loop. Use one watcher per PR. Prefer the host's native watcher when available. Otherwise use `scripts/pr-wait` for GitHub. Never run both on the same PR, because every watcher on a GitHub account shares one rate limit.
 
-### In T3 Code: `watch_pull_request`
+### Native watcher
 
-Handle existing checks and comments first, then call `watch_pull_request` and end your turn. T3 Code wakes you when a check fails, required checks pass, someone comments or reviews, or the branch conflicts.
+Handle existing checks and comments first. Subscribe to check results, comments, reviews and conflicts using the host's workflow. In T3 Code, call `watch_pull_request` and end your turn.
 
-- **Only the owning thread watches.** If you are a delegated child task, never call `watch_pull_request`. Do not watch PRs you are not working on.
+- **Only the owning thread watches.** Delegated tasks must never start a watcher. Do not watch PRs you are not working on.
 - **A wake is news, not a merge decision.** Check readiness yourself, and never merge or enable auto-merge.
-- **Unwatch before handing back.** Call `unwatch_pull_request` whenever you stop (ready, blocked, or asking the user a question) so the thread returns to the user's inbox.
+- **Unwatch before handing back.** Unsubscribe whenever you stop (ready, blocked, or asking the user a question).
 - **Rate-limit recovery.** If watching stops with an unreadable error, check `gh api rate_limit --jq .resources.graphql` before retrying. Never re-watch in a tight loop.
 
-### Everywhere else: `scripts/pr-wait`
+### GitHub CLI fallback
 
 Run `scripts/pr-wait` from this skill's directory using its absolute path:
 
@@ -45,7 +45,7 @@ Restart `pr-wait` after pushing, after handling exit 1, and after resuming. With
 Act only on checks and comments newer than the latest push. Verify every bot or human finding against the source before changing code.
 
 - Fix real CI failures and real bugs at their cause. Distinguish repo failures from infrastructure flakes.
-- Follow the [model roles](../nan-work/SKILL.md#model-roles) for fixes. Use Gemini for performance improvements and Opus for other delegated fixes.
+- Follow the [model roles](../nan-work/SKILL.md#model-roles) for fixes.
 - Follow the test bar: a temporary repro that you run and then remove counts as proof. Commit a permanent test only when it is worth keeping long term. Do not add tests just to answer reviewers; decline unneeded test asks with a written reason citing the testing bar.
 - Read `.macroscope/check-run-agents/*.md` when present before replying to Macroscope findings. CodeRabbit is advisory: fix real bugs it catches, but never wait on it or hold readiness for it.
 - Reply with a written reason when dismissing false positives or declining out-of-scope suggestions, and resolve bot threads once answered. List declined follow-ups in the report.
@@ -53,7 +53,7 @@ Act only on checks and comments newer than the latest push. Verify every bot or 
 
 ## 4. Base branch and stacked PRs
 
-Watch for changes on the PR's base branch and report when the branch is `BEHIND` or `DIRTY` (`watch_pull_request` reports conflicts only, so check `BEHIND` yourself before calling the PR ready).
+Watch for changes on the PR's base branch and report when the branch is `BEHIND` or `DIRTY` even if the watcher only reports conflicts.
 
 For authorized updates to stacked PRs:
 
@@ -67,4 +67,4 @@ If an overlapping PR makes this PR obsolete, stop monitoring, unwatch, and repor
 
 Stop at the requested condition on the latest head. For CI only, check required jobs on each wake and unwatch when green even if reviews are pending. For full readiness use [nan-ship](../nan-ship/SKILL.md#6-readiness). Report any blocker that needs user action.
 
-Call `unwatch_pull_request` in T3 Code before replying. Confirm the current head and report the PR URL, checks, reviews, authorized fixes and any remaining blockers.
+Stop the watcher before replying. In T3 Code, call `unwatch_pull_request`. Confirm the current head and report the PR URL, checks, reviews, authorized fixes and any remaining blockers.

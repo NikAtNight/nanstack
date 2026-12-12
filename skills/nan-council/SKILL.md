@@ -5,7 +5,7 @@ description: Convene independent models to grade a design, compare finalists or 
 
 # nan-council
 
-GPT-6.3 Astra, Gemini 4 Neon, and Claude Opus 5.5 judge the same evidence independently. Authors never score their own work. The council is for questions of judgment. A code diff goes to the `nan-review` skill, where findings get proven by a run.
+Panel members judge the same evidence independently. Authors never score their own work. The council is for questions of judgment. A code diff goes to the `nan-review` skill, where findings get proven by a run.
 
 ## 1. Frame the question
 
@@ -35,13 +35,13 @@ Leave out your own opinion, earlier scores, and other members' answers. A member
 
 ## 4. Convene
 
-Use the three [models and High settings](../nan-work/SKILL.md#model-roles) unless the user names members. Gemini sits on the council even when the question is unrelated to performance.
+Use the configured [council](../nan-work/SKILL.md#model-roles) unless the user names members. For the default panel, choose distinct eligible models after excluding authors.
 
-For a grade, identify every model that wrote or edited the work. Use all three scorers for outside work. If one model contributed, the other two score. A fresh context does not make an author independent. If the user asks to hear from an author, mark its feedback as reference only.
+For a grade, identify every model that wrote or edited the work. Exclude those models from scoring. A fresh context does not make an author independent. If the user asks to hear from an author, mark its feedback as reference only.
 
 If fewer than two independent scorers qualify, report why the grade is blocked. Check each required model and setting before starting. If one is unavailable, stop and name it. Do not substitute another model.
 
-Start members in parallel, read-only, each in a fresh context. Use `delegate_task` in T3 Code or the host's subagent tool elsewhere.
+Start members in parallel, read-only, each in a fresh context. Use the host's subagent tool.
 
 While they work, keep off the files they are reading. Check each result against the evidence as it arrives.
 
@@ -78,7 +78,7 @@ Apply the unslop skill to your final message.
 
 Grade mode:
 
-| Criterion | GPT-6.3 Astra | Gemini 4 Neon | Claude Opus 5.5 | Note |
+| Criterion | Scorer 1 | Scorer 2 | Scorer 3 | Note |
 |---|---|---|---|---|
 
 Use one column per scorer. Omit excluded models. Label any separate author feedback "author, reference only".

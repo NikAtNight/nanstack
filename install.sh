@@ -1,9 +1,16 @@
 #!/usr/bin/env bash
-# Symlink each nanstack skill into the Claude Code and Codex skill folders.
+# Link each skill once per host. Antigravity CLI scans both Gemini locations.
 set -euo pipefail
 
 src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/skills"
-targets=("$HOME/.claude/skills" "$HOME/.codex/skills")
+gemini="$HOME/.gemini/skills"
+if [ "$#" -eq 1 ] && [ "$1" = "--antigravity" ]; then
+  gemini="$HOME/.gemini/config/skills"
+elif [ "$#" -ne 0 ]; then
+  echo "usage: $0 [--antigravity]" >&2
+  exit 2
+fi
+targets=("$HOME/.claude/skills" "$HOME/.codex/skills" "$gemini")
 
 conflicts=0
 for target in "${targets[@]}"; do
@@ -11,7 +18,7 @@ for target in "${targets[@]}"; do
     link="$target/$(basename "$skill")"
     if [ -e "$link" ] || [ -L "$link" ]; then
       if [ "$(readlink "$link" 2>/dev/null)" != "${skill%/}" ]; then
-        echo "conflict: $link already exists and is not a nanstack link" >&2
+        echo "conflict: $link already exists and does not link to this checkout" >&2
         conflicts=1
       fi
     fi

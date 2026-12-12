@@ -44,7 +44,7 @@ Keep a table in `AGENTS.md` that pairs each rule with what enforces it. Delete t
 
 ## When the lesson is about the skills
 
-Repo-specific rules belong in that repo's `AGENTS.md`, not in `nanstack`. Examples: run iOS checks only on T3 Code's built-in simulator; never print `.dev.vars`, DSNs, or tokens.
+Repo-specific rules belong in that repo's `AGENTS.md`, not in `nanstack`. For example, a repo can name the simulator for iOS checks or specify which local files contain secrets.
 
 When the lesson is about how agents work across repos, propose an edit to the nan skill it belongs in. Apply it only when the user requested a skill update. Otherwise show the proposed change. A skill edit ships on its own, apart from any feature work.
 

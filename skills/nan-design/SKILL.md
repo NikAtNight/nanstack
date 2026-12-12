@@ -12,7 +12,6 @@ Every visual choice has a stated reason tied to the brief or the contract; an un
 is a tell. The user's design defaults live in [TASTE.md](TASTE.md); the brief and the project's
 `DESIGN.md` override them. The visual review this skill runs does not replace code review.
 Follow the [model roles](../nan-work/SKILL.md#model-roles) for implementation and repairs.
-Use Gemini for performance improvements and Opus for other delegated work.
 
 Throwaway exploration of structurally different options belongs to
 [nan-sketch](../nan-sketch/SKILL.md). This skill starts once a direction exists, and hands the

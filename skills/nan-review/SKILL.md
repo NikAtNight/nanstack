@@ -15,9 +15,9 @@ Write the intent in one or two sentences, the acceptance examples, and what is o
 
 ## 2. Start one reviewer
 
-Check the [model and High setting](../nan-work/SKILL.md#model-roles), then start Claude Opus 5.5 in a fresh context. The reviewer must be a separate agent, even if Opus wrote the change. In T3 Code, start the reviewer with `delegate_task`. Elsewhere use the host's subagent tool.
+Start the [reviewer](../nan-work/SKILL.md#model-roles) with the host's subagent tool. The reviewer must be a separate agent in a fresh context, even when the same model wrote the change.
 
-If the user requests another opinion, choose a different model from the same table that did not write the change. Keep both reviews independent and read-only.
+If the user requests another opinion, choose a different authorized model that did not write the change. Keep both reviews independent and read-only.
 
 Send this brief, filled in:
 

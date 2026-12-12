@@ -36,7 +36,7 @@ When the repo has no PR body rules, use:
 
 Include the one-line `Verification:` line even when a repo PR template is used, unless the repo's rules explicitly forbid it.
 
-Read the title and body for secrets and private details before submitting. Open a real PR so review bots run, unless the repo or workspace rules say to open drafts; then open a draft. Use the T3 PR tool only when it targets this worktree and branch. If the tool is unavailable, the branch is already published and the host permits a CLI, run `gh pr create --head <branch> --base <base>` (passing `--draft` when repo or workspace rules require a draft) from the worktree with the prepared title and body. Verify the opened PR has the intended head, base, and draft state.
+Read the title and body for secrets and private details before submitting. Open a real PR so review bots run, unless the repo or workspace rules say to open drafts; then open a draft. Use the host's PR tool only when it targets this worktree and branch. If the tool is unavailable, the branch is already published and the host permits a CLI, run `gh pr create --head <branch> --base <base>` (passing `--draft` when repo or workspace rules require a draft) from the worktree with the prepared title and body. Verify the opened PR has the intended head, base, and draft state.
 
 ## Stacked PRs
 

@@ -2,6 +2,25 @@
 
 Describe the outcome in your own words. The agent chooses the relevant skills from your request and the conversation. A question gets an answer. A request to change something gets a scoped change and verification.
 
+## Quick start
+
+Use Git and Bash on macOS or Linux. Python 3 runs the checks.
+
+```bash
+git clone https://github.com/NikAtNight/nanstack.git
+cd nanstack
+python3 -I check.py
+./install.sh
+```
+
+The installer links all 18 skills into Claude Code (`~/.claude/skills`), Codex (`~/.codex/skills`) and [Gemini CLI](https://geminicli.com/docs/cli/skills/) (`~/.gemini/skills`). The Antigravity CLI reads that Gemini folder too. For the [Antigravity app or IDE](https://antigravity.google/docs/skills), use `./install.sh --antigravity` in place of the last command. It uses `~/.gemini/config/skills` for Gemini. Pick one location to avoid duplicates.
+
+Keep the checkout in place. Rerun the same command to pick up new skills. If a name already points elsewhere, including to an older checkout, the installer lists conflicts and stops before writing any links. It leaves your agent instructions alone.
+
+Start a new session in a project and ask "Should we switch databases?" Expect a recommendation from `nan-decide` with no edits. If your host only lists skill names, add this line to your agent instructions and restart the session.
+
+> For software tasks, use `nan-work` to route the request and follow only the skills that match the user's intent. Reassess on follow-ups. Skill selection never grants permission to act.
+
 ## Skills
 
 | Skill | Job |
@@ -53,32 +72,29 @@ A skill can run automatically without granting any extra permissions. Changes st
 
 ## Model roles
 
-GPT-6.3 Astra on High leads by default and can edit code directly. Gemini 4 Neon handles performance improvements. Claude Opus 5.5 handles all other delegated work, including code review. See [model roles](skills/nan-work/SKILL.md#model-roles) for exact IDs and High settings.
+The current session leads. To assign specialists, put the roles you want in the instructions your host reads, such as `AGENTS.md`, `CLAUDE.md` or `GEMINI.md`. Replace the placeholders with model IDs and effort settings your host supports. Leave out any role that should use its [default](skills/nan-work/SKILL.md#model-roles).
 
-The [council](skills/nan-council/SKILL.md) uses all three models. Authors never score their own work. If Astra wrote the change, Gemini and Opus score it. A grade needs at least two independent scores.
-
-[Judged climbs](skills/nan-climb/SKILL.md) use the same council and half-point scores. Passing requires a median of at least 9.0, no open high-severity findings, and all high and medium findings fixed or justified. Two consecutive median drops end the climb.
-
-## Install
-
-```bash
-./install.sh
+```text
+Use <model-id> for performance work and <model-id> for other delegated tasks.
+Use <model-id> with high effort for independent code review.
+Use <model-a>, <model-b> and <model-c> for the council.
 ```
 
-It symlinks each skill into `~/.claude/skills` and `~/.codex/skills`, and stops without changing anything if a skill of the same name is already there.
+You can work solo. Independent review requires a separate agent. A [council](skills/nan-council/SKILL.md) grade needs at least two distinct models that did not write the work. If a required model is unavailable, the agent reports which step it could not run.
 
-If the host only lists skill names, add this line to its agent instructions and start a new session.
-
-> For software tasks, use `nan-work` to route the request and follow only the skills that match the user's intent. Reassess on follow-ups. Skill selection never grants permission to act.
+[Judged climbs](skills/nan-climb/SKILL.md) use the same council and half-point scores. Passing requires a median of at least 9.0, no open high-severity findings, and all high and medium findings fixed or justified. Two consecutive median drops end the climb.
 
 ## Check
 
 ```bash
 python3 -I check.py
+python3 -I test_install.py
 ```
 
-It checks each skill's frontmatter, every relative link, and the prose rules (no em or en dashes, no curly quotes).
+The first command checks skill metadata, relative links and prose. The second tests both install modes in temporary home directories. The optional GitHub watcher in `babysit-pr` also needs an authenticated GitHub CLI (`gh`) when the host has no native watcher.
 
-## Credit
+## License and credit
+
+Original nanstack work uses the [MIT License](LICENSE). Parts of [TASTE.md](skills/nan-design/TASTE.md) adapt Anthropic's [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design) under the [Apache License 2.0](LICENSES/Apache-2.0.txt).
 
 The approach and `unslop` adapt [pstack](https://github.com/cursor/plugins/tree/main/pstack) by poteto (MIT). `babysit-pr` (including `scripts/pr-wait`) adapts [tstack](https://github.com/t3dotgg/tstack) (MIT), and `nan-ship`, `nan-review`, and `nan-council` build on ideas from `full-send`, `sol-loop`, and `council` in `tstack`. See [NOTICE](NOTICE) for full license attributions.

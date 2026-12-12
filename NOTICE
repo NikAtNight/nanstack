@@ -61,6 +61,6 @@ SOFTWARE.
 ---
 
 Anthropic frontend-design skill
-Source: https://github.com/anthropics/claude-plugins-official
-License: Apache License 2.0
+Source: https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design
+License: Apache License 2.0 (LICENSES/Apache-2.0.txt)
 Adapted in part for: skills/nan-design/TASTE.md.
