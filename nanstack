@@ -1,0 +1,240 @@
+#!/usr/bin/env node
+'use strict';
+
+const { execFile } = require('node:child_process');
+const { existsSync } = require('node:fs');
+const { homedir } = require('node:os');
+const { join } = require('node:path');
+const { stripVTControlCharacters } = require('node:util');
+const { sprite, ink, paper } = require('./owl.cjs');
+
+const usage = `Usage: nanstack owl [--project PATH | --thread ID]
+
+Watch T3 Code in this terminal. Defaults to T3CODE_THREAD_ID when set,
+otherwise the project in the current directory. Redirect for one snapshot.
+Space pauses motion. Q quits.`;
+
+function target(args, currentThread) {
+  if (args.length === 1 && args[0] === 'owl') {
+    return currentThread ? ['show', currentThread, '--messages', '0'] : ['list'];
+  }
+  const [command, flag, value] = args;
+  if (command !== 'owl' || args.length !== 3 || !value || value.startsWith('-')) return null;
+  if (flag === '--thread') return ['show', value, '--messages', '0'];
+  if (flag === '--project') return ['list', '--project', value];
+  return null;
+}
+
+function label(text) {
+  return stripVTControlCharacters(text).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, ' ').trim();
+}
+
+function status(data, single, now = Date.now()) {
+  const threads = single ? [data?.thread] : data;
+  if (!Array.isArray(threads)) throw new Error('Invalid T3 response');
+  let best, priority = -1, newest = -1;
+  for (const thread of threads) {
+    if (!thread || typeof thread.status !== 'string' || typeof thread.title !== 'string') {
+      throw new Error('Invalid T3 thread');
+    }
+    if (!single && thread.parentThreadId) continue;
+    const updated = Date.parse(thread.updatedAt);
+    if (!Number.isFinite(updated)) throw new Error('Invalid T3 timestamp');
+    let mode, text, rank = 0;
+    if (thread.waitingForInput || thread.pendingRequestCount > 0) {
+      mode = 'wait';
+      text = 'Needs your input';
+      rank = 2;
+    } else if (thread.blockedOnThreadWait || thread.pendingBackgroundTasks?.length) {
+      mode = 'work';
+      text = 'Background work';
+      rank = 1;
+    } else if (['preparing', 'queued', 'starting', 'running'].includes(thread.status)) {
+      mode = 'work';
+      text = thread.status === 'queued' ? 'Queued' : 'Working';
+      rank = 1;
+    } else if (thread.status === 'waiting') {
+      mode = 'wait';
+      text = 'Waiting';
+      rank = 2;
+    } else if (['completed', 'failed', 'idle', 'cancelled', 'interrupted', 'rolled_back'].includes(thread.status)) {
+      if (now - updated >= 60000) continue;
+      if (thread.status === 'completed') {
+        mode = 'done';
+        text = 'Turn complete';
+      } else if (thread.status === 'failed') {
+        mode = 'error';
+        text = 'Turn failed';
+      } else {
+        mode = 'idle';
+        text = thread.status === 'idle' ? 'Idle' : 'Turn stopped';
+      }
+    } else {
+      throw new Error('Unknown T3 status');
+    }
+    if (rank > priority || (rank === priority && updated > newest)) {
+      best = { mode, text, title: label(thread.title), id: thread.threadId, run: thread.latestRunId };
+      priority = rank;
+      newest = updated;
+    }
+  }
+  return best || { mode: 'sleep', text: 'Sleeping', title: single ? label(threads[0].title) : 'No active threads' };
+}
+
+const colors = { work: 't', wait: 'y', done: 'g', error: 'r', sleep: 't', idle: 'm' };
+
+function fit(title, width) {
+  if (width < 1) return '';
+  let result = '';
+  for (const char of title) {
+    width -= char.codePointAt(0) < 128 ? 1 : 2;
+    if (width < 0) return [...result].slice(0, -1).join('') + '…';
+    result += char;
+  }
+  return result;
+}
+
+function wrap(title, width) {
+  const first = fit(title, width);
+  if (first === title || width < 2) return [first, ''];
+  const middle = first.indexOf(' ', Math.floor(title.length / 2));
+  const space = middle > 0 ? middle : first.lastIndexOf(' ');
+  const cut = space > 0 ? space : first.length - 1;
+  return [title.slice(0, cut), fit(title.slice(cut).trimStart(), width)];
+}
+
+function screen(state, frame, paused, cols, rows) {
+  const wide = cols >= 72 && rows >= 11;
+  const full = cols >= 40 && rows >= (wide ? 21 : 25);
+  const portrait = !full && cols >= 40 && rows >= (wide ? 11 : 15);
+  const height = full ? (wide ? 21 : 25) : portrait ? (wide ? 11 : 15) : 4;
+  const top = Math.max(0, Math.floor((rows - height) / 2));
+  const x = Math.max(0, Math.floor((cols - (wide ? 78 : 40)) / 2));
+  const lines = new Map();
+  const line = (row, offset, value) => {
+    if (top + row >= rows) return;
+    const art = lines.get(top + row);
+    if (art) art[1] += ' '.repeat(offset - 40) + value;
+    else lines.set(top + row, [x + offset, value]);
+  };
+  if (full || portrait) {
+    // Short terminal panes show the owl down to the laptop rim.
+    const art = sprite(state.mode, frame);
+    for (let i = 0; i < (full ? 18 : 11); i++) line(i + (full ? 1 : 0), 0, art[i]);
+  }
+  const brand = ink('y') + 'nanstack' + ink('m') + '   T3 Code';
+  if (full) line(0, 3, brand);
+  const side = wide ? Math.min(44, cols - 31) : full || portrait ? 3 : 0;
+  if (wide && portrait) line(1, side, brand);
+  const y = wide ? (full ? 8 : 3) : full ? 19 : height - 4;
+  const available = cols - x - side - 1;
+  const spinner = state.mode === 'work' ? '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'[frame % 10] + ' ' : '';
+  line(y, side, ink(colors[state.mode]) + fit(spinner + state.text, available));
+  wrap(state.title, available).forEach((part, i) => line(y + (wide ? 2 : 1) + i, side, ink('w') + part));
+  const help = full || portrait ? 'Space ' + (paused ? 'resume' : 'pause') + ' motion     Q quit' : 'Q quit';
+  const helpX = full ? 3 : side;
+  line(height - 1, helpX, ink('m') + fit(help, cols - x - helpX - 1));
+  return lines;
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  if (args.includes('--help') || args.includes('-h')) return console.log(usage);
+  const query = target(args, process.env.T3CODE_THREAD_ID);
+  if (!query) {
+    console.error(usage);
+    process.exitCode = 2;
+    return;
+  }
+  const bundled = join(homedir(), '.t3', 'bin', 't3');
+  const cli = process.env.T3CODE_CLI_PATH || (existsSync(bundled) ? bundled : 't3');
+  const input = process.stdin, out = process.stdout;
+  const live = input.isTTY && out.isTTY && process.env.TERM !== 'dumb' && !process.env.NO_COLOR;
+  let state = { mode: 'idle', text: 'Connecting', title: 'T3 Code' };
+  const wasRaw = input.isRaw;
+  let frame = 0, paused = false, stopped = false, child, refresh, animation;
+  let previous = new Map();
+
+  function draw() {
+    if (stopped) return;
+    const lines = screen(state, frame, paused, out.columns, out.rows);
+    let output = '';
+    const blank = ' '.repeat(out.columns);
+    for (let row = 0; row < out.rows; row++) {
+      const line = lines.get(row);
+      if (previous.size && previous.get(row)?.[1] === line?.[1]) continue;
+      // Terminal.app composites erased cells differently from painted spaces.
+      const start = '\x1b[' + (row + 1) + ';';
+      output += start + '1H' + paper('.') + blank;
+      if (line) output += start + (line[0] + 1) + 'H' + line[1];
+    }
+    previous = lines;
+    if (output) out.write(output);
+  }
+
+  function stop() {
+    if (stopped) return;
+    stopped = true;
+    clearTimeout(refresh);
+    clearInterval(animation);
+    child?.kill();
+    input.setRawMode(wasRaw);
+    input.pause();
+    out.write('\x1b[0m\x1b[?25h\x1b[?1049l');
+  }
+
+  function read() {
+    child = execFile(cli, ['thread', ...query, '--json'], { timeout: 5000, maxBuffer: 8388608 }, (err, stdout) => {
+      child = null;
+      if (stopped) return;
+      let next;
+      if (!err) {
+        try {
+          next = status(JSON.parse(stdout), query[0] === 'show');
+        } catch {
+          next = { mode: 'error', text: 'Invalid T3 response', title: 'Check your T3 CLI version' };
+        }
+      } else if (err.code === 'ENOENT' || err.code === 'EACCES') {
+        if (live) stop();
+        console.error('Cannot run t3. Install the T3 Code CLI or set T3CODE_CLI_PATH.');
+        process.exitCode = 1;
+        return;
+      } else {
+        next = { mode: 'error', text: 'Disconnected', title: 'Check T3 and the selected ' + (query[0] === 'show' ? 'thread' : 'project') };
+      }
+      if (!live) {
+        console.log(next.text + (next.title ? '  ' + next.title : ''));
+        if (next.mode === 'error') process.exitCode = 1;
+        return;
+      }
+      if (state.mode !== next.mode || state.id !== next.id || state.run !== next.run) frame = paused ? 23 : 0;
+      state = next;
+      draw();
+      refresh = setTimeout(read, state.mode === 'sleep' ? 5000 : 3000);
+    });
+  }
+
+  if (live) {
+    process.once('exit', stop);
+    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => process.exit());
+    out.write('\x1b[?1049h\x1b[?25l');
+    input.setRawMode(true);
+    input.setEncoding('utf8');
+    input.on('data', key => {
+      if (['q', 'Q', '\x03', '\x04', '\x1b', '\x1a'].includes(key)) return stop();
+      if (key === ' ') paused = !paused;
+      draw();
+    });
+    out.on('resize', () => { previous.clear(); draw(); });
+    draw();
+    animation = setInterval(() => {
+      if (paused || out.writableNeedDrain) return;
+      frame++;
+      draw();
+    }, 85);
+  }
+  read();
+}
+
+if (require.main === module) main();
+module.exports = { status, screen, target };
