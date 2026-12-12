@@ -55,10 +55,11 @@ Deploys, production data, and deletions stay with you at every level.
 
 ## Model roles
 
-- **Authoring.** Exact IDs `gemini-4-neon` (`thought_level: "high"`, current default) and `claude-opus-5-5` (`effort: "high"`). Never use a `-high` suffixed model ID. Keep all code writing on these two models.
-- **Code review (`nan-review`).** `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode). Review only, never writes code.
-- **Council (`nan-council`) and judged climbs (`nan-climb`).** No self-grading. The model that wrote the code does not score it. If `gemini-4-neon` wrote it, `claude-opus-5-5` (`effort: "high"`) and `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"`, review only) take the scoring seats. If `claude-opus-5-5` wrote it, `gemini-4-neon` (`thought_level: "high"`) and `gpt-6.2-sol` score it. `cursor/grok-4.7@500k` is the optional tiebreak seat when a Cursor route exists. If the author must sit anyway, its score is reference only and never counts toward the gate. Reviewers score in 0.5 steps. A judged climb passes at a 9.0 or higher median across scoring seats with no open high-severity findings (and all high and medium findings fixed or justified), and stops on two consecutive median drops to ship the best-scoring commit.
-- **Availability and peer reviewers.** Before a run, check each exact model ID is available; if one is unavailable, stop and report instead of switching to a guessed ID. Every other available model is only a peer reviewer or optional tiebreak seat, never a code writer. Never route through a provider labeled for a client account.
+GPT-6.3 Astra on High leads by default and can edit code directly. Gemini 4 Neon handles performance improvements. Claude Opus 5.5 handles all other delegated work, including code review. See [model roles](skills/nan-work/SKILL.md#model-roles) for exact IDs and High settings.
+
+The [council](skills/nan-council/SKILL.md) uses all three models. Authors never score their own work. If Astra wrote the change, Gemini and Opus score it. A grade needs at least two independent scores.
+
+[Judged climbs](skills/nan-climb/SKILL.md) use the same council and half-point scores. Passing requires a median of at least 9.0, no open high-severity findings, and all high and medium findings fixed or justified. Two consecutive median drops end the climb.
 
 ## Install
 

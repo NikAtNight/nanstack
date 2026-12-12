@@ -30,7 +30,9 @@ When the user's complaint has no number yet, reproduce it first. "The API tests 
 
 Measured: run the command at least five times on unchanged code. Record the median as the baseline and the range as the wobble. Confirm the run counted its errors and did the work, since a fast failure looks like a win.
 
-Judged: write the rubric (scored in 0.5 steps from 1.0 to 10.0) and the evidence recipe, then score the unchanged baseline twice with two separate fresh non-author panels per `nan-council`. Use exact model IDs (`gemini-4-neon` with `thought_level: "high"`, `claude-opus-5-5` with `effort: "high"`, `gpt-6.2-sol` with `reasoningEffort: "high"` and `serviceTier: "priority"` fast mode, and `cursor/grok-4.7@500k`); never use a `-high` suffixed model ID. Before a run, verify each model ID is available; if one is unavailable, stop and report it instead of switching to a guessed ID. Never let any model that wrote or edited the code score it: if `gemini-4-neon` wrote it, `claude-opus-5-5` (`effort: "high"`) and `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"`, review only) score it, with `cursor/grok-4.7@500k` as optional tiebreak; if `claude-opus-5-5` wrote it, `gemini-4-neon` (`thought_level: "high"`) and `gpt-6.2-sol` score it, with `cursor/grok-4.7@500k` as optional tiebreak; if both contributed, use non-author seats per `nan-council`. If an author must sit anyway, mark it as the author and count its score for reference only, never toward the median or gate. Keep the same set of scoring models across comparable rounds. If a scoring model becomes unavailable, produces no valid scores after one retry, or seat eligibility changes, treat the instrument as changed: re-score the retained head and any commit still eligible to ship with the new panel, remeasure wobble, and reset the drop streak before counting a gain. The larger difference between the two baseline panels, per criterion and in total, is the wobble.
+For a judged climb, write the rubric and the evidence recipe. Use [nan-council](../nan-council/SKILL.md) in grade mode with scores from 1.0 to 10.0 in 0.5 steps. Exclude the planned editor and any authors before scoring the baseline. Score it twice with the same independent models in fresh contexts. The larger difference between the two baseline panels, per criterion and in total, is the wobble.
+
+Keep the same scoring models across rounds. If a scorer becomes unavailable, returns no valid scores after one retry, or becomes an author, pause scoring. Once an eligible panel is available, re-score the retained head and any commit still eligible to ship, remeasure wobble, and reset the drop streak before counting a gain.
 
 After this step the command, the rubric, and the evidence recipe do not change. A climb with a changed instrument starts over.
 
@@ -49,12 +51,12 @@ Read it before each attempt.
 ## 4. Loop
 
 1. **Hypothesis.** Name the mechanism and what it should move. "The suite rebuilds the database per file, so one shared setup should cut minutes" is a hypothesis. "Try caching" is a guess. For a judged metric, name the rubric criterion the change targets.
-2. **One change**, as small as the hypothesis allows. Code edits stay on the exact primary authoring models (`gemini-4-neon` with `thought_level: "high"` or `claude-opus-5-5` with `effort: "high"`, never a `-high` suffixed ID). If the current session runs `gpt-6.2-sol` or another peer-reviewer model, delegate the edit to an available approved authoring model instead of editing directly; stop and report if none is available.
+2. **One change**, as small as the hypothesis allows. Follow the [model roles](../nan-work/SKILL.md#model-roles). Give performance improvements to Gemini and other delegated edits to Opus.
 3. **Measure** with the frozen instrument, and run the gate. A judged measurement uses a fresh non-author panel that has seen no earlier score, taking the median across scoring seats (excluding any author reference score).
 4. **Keep** the change when the gate is green and either the gain is larger than the wobble or the candidate meets the target (including the judged pass gate of 9.0 or higher with no open high-severity findings and all high and medium findings fixed or justified), and commit it alone. Track the best-scoring commit. Otherwise **revert** it in full. Check completion against the retained commit.
 5. **Log** the row either way.
 
-Independent hypotheses can run in parallel, each in its own worktree, each measured against the same baseline. Keep code-writing workers on the exact primary authoring models (`gemini-4-neon` with `thought_level: "high"` or `claude-opus-5-5` with `effort: "high"`, never a `-high` suffixed ID), never `gpt-6.2-sol` or peer-reviewer models.
+Independent hypotheses can run in parallel, each in its own worktree, each measured against the same baseline. Use the same model rules for each worker.
 
 ## 5. Plateaus and churn stop
 

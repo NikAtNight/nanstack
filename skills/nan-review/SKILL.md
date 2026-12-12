@@ -5,7 +5,7 @@ description: Independent challenge of a risky change, with each finding labeled 
 
 # nan-review
 
-A fresh reviewer tries to break the change. The review produces findings. Fixes happen afterward by an authoring model (`gemini-4-neon` with `thought_level: "high"` or `claude-opus-5-5` with `effort: "high"`), and only when the caller has authority to edit. Reviewers never write code.
+A fresh reviewer tries to break the change and reports findings without editing files. The caller handles authorized fixes afterward using the [model roles](../nan-work/SKILL.md#model-roles).
 
 ## 1. Pin the scope
 
@@ -15,9 +15,9 @@ Write the intent in one or two sentences, the acceptance examples, and what is o
 
 ## 2. Start one reviewer
 
-Use one reviewer with fresh context, defaulting to `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode). Use exact model IDs (`gemini-4-neon` with `thought_level: "high"`, `claude-opus-5-5` with `effort: "high"`, `gpt-6.2-sol` with `reasoningEffort: "high"` and `serviceTier: "priority"`); never use a `-high` suffixed model ID. `gpt-6.2-sol` is strictly review-only (code review in `nan-review` and scoring in `nan-council`) and must never be delegated to write or edit code.
+Check the [model and High setting](../nan-work/SKILL.md#model-roles), then start Claude Opus 5.5 in a fresh context. The reviewer must be a separate agent, even if Opus wrote the change. In T3 Code, start the reviewer with `delegate_task`. Elsewhere use the host's subagent tool.
 
-Before starting a run, check with `orchestrator_capabilities` (or the harness's model list) that the exact model ID is available, then start it with `delegate_task` in T3 Code or the harness's subagent tool elsewhere. Never route through a provider labeled for a client account. If the planned model is unavailable, stop and report it instead of switching to a guessed ID. When an additional peer review is requested, pick an available cross-family peer reviewer such as the other primary authoring model if different from the author, `cursor/grok-4.7@500k`, or `claude-sonnet-5-5`.
+If the user requests another opinion, choose a different model from the same table that did not write the change. Keep both reviews independent and read-only.
 
 Send this brief, filled in:
 

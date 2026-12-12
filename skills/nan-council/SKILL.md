@@ -5,7 +5,7 @@ description: Manual only; invoke only when the user says "council" or "nan counc
 
 # nan-council
 
-Two scoring reviewers and an optional tiebreak judge the same evidence without seeing each other, each in a fresh context. The model that wrote the code never scores it. The council is for questions of judgment. A code diff goes to the `nan-review` skill, where findings get proven by a run.
+GPT-6.3 Astra, Gemini 4 Neon, and Claude Opus 5.5 judge the same evidence independently. Authors never score their own work. The council is for questions of judgment. A code diff goes to the `nan-review` skill, where findings get proven by a run.
 
 ## 1. Frame the question
 
@@ -31,24 +31,17 @@ Done when a member could score from the rubric alone without asking what a crite
 
 Every member judges the same files. For a UI, capture each screen at 390 and 1440 pixels wide, in light and dark when the app has both, and list the paths. For options, give each option the same treatment. For a plan, give the plan and the facts it rests on.
 
-Leave out your own opinion, earlier scores, and the other member's output. A member who knows the last score tends to move toward it.
+Leave out your own opinion, earlier scores, and other members' answers. A member who knows the last score tends to move toward it.
 
 ## 4. Convene
 
-Start the scoring seats in parallel, read-only, at high reasoning or thought effort unless the user names members. Use exact model IDs (`gemini-4-neon` with `thought_level: "high"`, `claude-opus-5-5` with `effort: "high"`, `gpt-6.2-sol` with `reasoningEffort: "high"` and `serviceTier: "priority"` fast mode, and `cursor/grok-4.7@500k`); never use a `-high` suffixed model ID. Before a run, check each planned model ID is available via `orchestrator_capabilities` (or the harness's model list). If a required model is unavailable, stop and report it instead of switching to a guessed ID.
+Use the three [models and High settings](../nan-work/SKILL.md#model-roles) unless the user names members. Gemini sits on the council even when the question is unrelated to performance.
 
-First identify every model that wrote or edited the work under review. No contributing author takes a scoring seat:
+For a grade, identify every model that wrote or edited the work. Use all three scorers for outside work. If one model contributed, the other two score. A fresh context does not make an author independent. If the user asks to hear from an author, mark its feedback as reference only.
 
-- **Gemini 4 Neon (`gemini-4-neon`) wrote it:** `claude-opus-5-5` (`effort: "high"`) and `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) take the scoring seats.
-- **Claude Opus 5.5 (`claude-opus-5-5`) wrote it:** `gemini-4-neon` (`thought_level: "high"`) and `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) take the scoring seats.
-- **Both `gemini-4-neon` and `claude-opus-5-5` contributed:** `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) and `cursor/grok-4.7@500k` or another available non-author peer model take the scoring seats.
-- **No model authored it (external design, doc, or plan):** `gemini-4-neon` (`thought_level: "high"`) and `claude-opus-5-5` (`effort: "high"`) take the primary seats, with `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) eligible as an additional scoring seat.
+If fewer than two independent scorers qualify, report why the grade is blocked. Check each required model and setting before starting. If one is unavailable, stop and name it. Do not substitute another model.
 
-`gpt-6.2-sol` is strictly review-only and never writes code, but it sits on the council as a scoring reviewer. When a Cursor route exists, `cursor/grok-4.7@500k` may sit in a demoted optional tiebreak seat. Other available models may join as peer reviewers when asked, never as code writers.
-
-In T3 Code, resolve models with `orchestrator_capabilities` and start each with `delegate_task`. Elsewhere use the harness's subagent tool. Prefer a provider instance that serves `cursor/` models for the `cursor/grok-4.7@500k` tiebreak seat. Never seat a member through a provider labeled for a client account. With no Cursor route for the optional tiebreak seat, run the two scoring seats and say so in the report.
-
-If a required scoring model is unavailable, stop and report it rather than guessing an ID or silently substituting from the same family. If any contributing author model must sit anyway by explicit user request, mark it as the author in the report and count its score for reference only, never toward the median or any pass gate.
+Start members in parallel, read-only, each in a fresh context. Use `delegate_task` in T3 Code or the host's subagent tool elsewhere.
 
 While they work, keep off the files they are reading. Check each result against the evidence as it arrives.
 
@@ -73,10 +66,10 @@ A score with no observation does not count. "Nothing to change" is a valid answe
 
 ## 5. Read the results
 
-- Drop any score that came without an observation, and say you dropped it. If a seated scoring reviewer returns zero valid criterion scores, retry that seat once; if it still produces none, report the failed seat rather than silently dropping it from the panel.
+- Drop any score that came without an observation, and say you dropped it. If a scorer returns no valid scores, retry once. If the retry fails, name the scorer and withhold the grade.
 - Exclude any author reference score from the panel median and from any pass gate.
 - Compute each scoring seat's round score as the arithmetic mean of its valid criterion scores.
-- Take the panel score as the median of the seated non-author scoring seats' round scores. With two scoring seats, that is their mean. When the optional Grok tiebreak seat is convened alongside them, include Grok in the three-seat median.
+- Take the median of the independent round scores. With three scores use the middle one. With two use their mean.
 - A gap of three or more points between any two scoring seats on one criterion is a split. Show both observations and take no average.
 - Check each suggested change against the rubric. A change tied to no criterion is scope creep, and it goes on a separate list.
 
@@ -84,10 +77,10 @@ A score with no observation does not count. "Nothing to change" is a valid answe
 
 Grade mode:
 
-| Criterion | Scoring seat 1 | Scoring seat 2 | Grok (tiebreak) | Note |
+| Criterion | GPT-6.3 Astra | Gemini 4 Neon | Claude Opus 5.5 | Note |
 |---|---|---|---|---|
 
-If the author sat for reference only, place it in a separate column labeled author, reference only, and exclude it from the median.
+Use one column per scorer. Omit excluded models. Label any separate author feedback "author, reference only".
 
 Then report the median across scoring seats, all high and medium findings with their status (fixed or justified), the changes the scoring seats agreed on, the changes only one asked for, the splits, and your recommendation. Name each member's model as the harness reports it.
 
