@@ -1,0 +1,3 @@
+interface:
+  display_name: "Nan Parity"
+  short_description: "Protect existing behavior during a migration"

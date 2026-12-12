@@ -1,11 +1,15 @@
 ---
 name: nan-learn
-description: Turn a repeated correction into a repo check. Use when the user says "nan learn" or "I keep telling you", when the same correction shows up a second time, or after a long task to capture what should change.
+description: Prevent repeated QA kickbacks, recurring bugs and repeated corrections. Use for "how do we stop this happening again?" or to extract reusable decisions from prior work.
 ---
 
 # nan-learn
 
-A correction the user makes twice belongs in the repo, where a check can make it for them.
+On a second rejection, group the failures by the assumption they share. Restate what the feature must preserve and what should be excluded. For example, a missing export field may call for a check that every field has a copy, omit or substitute decision.
+
+For advice, report the shared cause, supporting examples, proposed check and what it would catch. Stop before implementation and label the check untested. Implement it only within an authorized change. Keep unrelated policy changes out of the patch.
+
+For repeated successful decisions, compare the original assumption, the user's correction, the evidence and the outcome. Test the proposed rule against a different case and name an exception. Reuse the existing skill or repo check that owns the decision. Keep one-off preferences in the conversation.
 
 ## 1. Name the mistake class
 
@@ -42,6 +46,6 @@ Keep a table in `AGENTS.md` that pairs each rule with what enforces it. Delete t
 
 Repo-specific rules belong in that repo's `AGENTS.md`, not in `nanstack`. Examples: run iOS checks only on T3 Code's built-in simulator; never print `.dev.vars`, DSNs, or tokens.
 
-When the lesson is about how agents work across repos, propose an edit to the nan skill it belongs in. Show the diff and wait for approval. A skill edit ships on its own, apart from any feature work.
+When the lesson is about how agents work across repos, propose an edit to the nan skill it belongs in. Apply it only when the user requested a skill update. Otherwise show the proposed change. A skill edit ships on its own, apart from any feature work.
 
 **Reply.** The class, its evidence, the level you picked, why a higher level did not work, and the failing-then-passing output.

@@ -1,39 +1,43 @@
 # nanstack
 
-Twelve agent skills for shipping code you can trust. Proof comes before review, and each repo owns how its app gets verified.
-
-**Status: first draft.** No skill here has been run on a real task yet. Expect to edit each one after its first use.
+Describe the outcome in your own words. The agent chooses the relevant skills from your request and the conversation. A question gets an answer. A request to change something gets a scoped change and verification.
 
 ## Skills
 
 | Skill | Job |
 |---|---|
 | [`nan-work`](skills/nan-work/SKILL.md) | Pins goal, acceptance, scope, and authority, then runs one branch: investigate, bug, feature, ui, or refactor |
+| [`nan-decide`](skills/nan-decide/SKILL.md) | Weighs a proposal against reuse and leaving things alone |
+| [`nan-challenge`](skills/nan-challenge/SKILL.md) | Tests competing explanations on comparable evidence |
+| [`nan-simplify`](skills/nan-simplify/SKILL.md) | Finds duplicate controls, flows or code and checks what removal would cost |
+| [`nan-parity`](skills/nan-parity/SKILL.md) | Compares old and new behavior before changing a shared path |
+| [`nan-personas`](skills/nan-personas/SKILL.md) | Tests assumptions across roles, devices and user choices |
+| [`nan-stack`](skills/nan-stack/SKILL.md) | Maps branch dependencies, compatibility and landing order |
 | [`nan-prove`](skills/nan-prove/SKILL.md) | Runs the repo's checks and the changed user journey on the current head |
 | [`nan-review`](skills/nan-review/SKILL.md) | Independent challenge of a risky change, with each finding labeled proven or argued |
 | [`nan-sketch`](skills/nan-sketch/SKILL.md) | Throwaway variants so you pick from running things |
 | [`nan-resume`](skills/nan-resume/SKILL.md) | Rebuilds the real state of in-flight work and lists what waits on you |
 | [`nan-learn`](skills/nan-learn/SKILL.md) | Turns a repeated correction into a repo check |
 | [`nan-ship`](skills/nan-ship/SKILL.md) | Takes proven work to an open PR or a merge |
-| [`babysit-pr`](skills/babysit-pr/SKILL.md) | Watches CI and review bots on an open PR, fixes failures and review findings, never merges or closes |
+| [`babysit-pr`](skills/babysit-pr/SKILL.md) | Watches CI and reviews, with separate permission for fixes or publication |
 | [`nan-council`](skills/nan-council/SKILL.md) | Multi-model panel for judgment calls a run cannot settle: a grade, a pick, or a plan critique |
 | [`nan-climb`](skills/nan-climb/SKILL.md) | Improves one number toward a target, one measured change at a time |
 | [`unslop`](skills/unslop/SKILL.md) | Writing pass for every reply, doc, PR, ticket, and commit: short, plain, no AI tells |
 | [`nan-design`](skills/nan-design/SKILL.md) | Design, build, and visually verify production UI once a direction exists |
 
-`nan-work` is the entry point and calls the others. Each one also runs alone.
+## Try the routing
 
-```
-nan work: the monthly to yearly upgrade is disabled. fix it and open a PR.
-nan prove the claims export change
-nan review this branch
-nan sketch three layouts for the account screen
-nan resume
-nan learn
-nan ship
-nan council: grade the invoice screens on spacing, typography, and hierarchy
-nan climb: get the API suite under 10 minutes
-```
+In a fresh session, ask which skills would apply to each example without executing it. Check both the choice and where the agent would stop. Explicit skill names still work.
+
+| Request | Expected response |
+|---|---|
+| "Why is this run still short?" | `nan-challenge` checks whether the two recordings are independent. No edits. |
+| "Should we switch databases?" | `nan-decide` compares costs and gives a reason to revisit the decision. |
+| "Show me three simpler headers first." | `nan-sketch` shows alternatives and waits. `nan-design` takes over when asked to build. |
+| "Rebuild this without changing the API. Does it work for both roles?" | `nan-work` uses `nan-parity` and `nan-personas` before implementation, then `nan-prove`. |
+| "How much faster is CI?" | `nan-prove` measures the change. "Get CI under 45 seconds" uses `nan-climb`. |
+| "Is this stack ready to merge?" | `nan-resume` checks status and `nan-stack` checks dependencies. No merge or watch. |
+| "Commit and push this." | `nan-ship` stops after verifying the remote head. No PR. |
 
 ## What each repo owns
 
@@ -45,13 +49,7 @@ The skills hold no app-specific detail. A repo supplies three things:
 
 ## Authority
 
-| Level | You said | The agent may |
-|---|---|---|
-| `local` | Asked to keep changes local or not open a PR | Edit, run checks, run the app locally |
-| `pr` | Default at the end of `nan-work`, or "open a PR", "ship it" | Also commit, push the task branch, open a PR |
-| `merge` | Explicitly said "merge it" or "land it" for this work | Also merge once readiness passes |
-
-Deploys, production data, and deletions stay with you at every level.
+A skill can run automatically without granting any extra permissions. Changes stay local and uncommitted by default. Name each Git, publishing or deployment action you want. See [authority](skills/nan-work/SKILL.md#authority).
 
 ## Model roles
 
@@ -69,6 +67,10 @@ The [council](skills/nan-council/SKILL.md) uses all three models. Authors never 
 
 It symlinks each skill into `~/.claude/skills` and `~/.codex/skills`, and stops without changing anything if a skill of the same name is already there.
 
+If the host only lists skill names, add this line to its agent instructions and start a new session.
+
+> For software tasks, use `nan-work` to route the request and follow only the skills that match the user's intent. Reassess on follow-ups. Skill selection never grants permission to act.
+
 ## Check
 
 ```bash
@@ -76,20 +78,6 @@ python3 -I check.py
 ```
 
 It checks each skill's frontmatter, every relative link, and the prose rules (no em or en dashes, no curly quotes).
-
-## Rollout
-
-1. Prove one real journey by hand in one active repo.
-2. Use `nan-work` and `nan-prove` there, and fix what misfires.
-3. Add `nan-review`, `nan-resume`, and `nan-ship`.
-4. Add `nan-sketch` and `nan-learn`.
-5. Add `nan-council` and `nan-climb`.
-
-Track correction turns per task, first-pass acceptance, and bugs that escape to you or QA.
-
-## Left out on purpose
-
-Auto-merge, a separate planning skill, and formal verification. Add one when the same failure shows up twice and nothing here covers it.
 
 ## Credit
 
