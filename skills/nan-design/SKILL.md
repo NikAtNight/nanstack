@@ -1,6 +1,6 @@
 ---
 name: nan-design
-description: Design, build, and visually verify production UI. Trigger automatically on any UI work, including new pages, screens, or components, redesigns, polish, mockup or Figma implementation, and visual design reviews with repairs. Throwaway variants to pick a direction belong to nan-sketch.
+description: Implement or polish a chosen UI, match a mockup, fix spacing or review a rendered screen. Use nan-sketch for exploratory variants. Visual feedback alone authorizes no repairs.
 ---
 
 # Frontend design
@@ -46,7 +46,7 @@ Done when one named direction is approved or proposed, with its reasons.
 
 An existing `DESIGN.md` is the contract and wins over references and defaults. Confirm it covers
 each field below; where it is silent, fill the gap from the component library and record the gap.
-With no `DESIGN.md`, draft a proposal per [DESIGN-CONTRACT.md](DESIGN-CONTRACT.md) in the reply.
+With no `DESIGN.md`, use the supplied mockup and existing components. Consult [DESIGN-CONTRACT.md](DESIGN-CONTRACT.md) for unresolved design decisions.
 Writing or changing a project `DESIGN.md` needs its own authorization; approving the design does
 not grant it.
 
@@ -60,13 +60,9 @@ not grant it.
 
 Done when every field has a value or a recorded gap, and the one signature element is named.
 
-## 4. Stop for approval
+## 4. Check the requested outcome
 
-If step 2 or step 3 produced a proposal, end the turn with the direction and the contract in one
-message and wait. Production code starts only after an approved direction and a contract whose
-material decisions are settled. Approval already given in the brief counts.
-
-Done when the approval is on record, or the turn has ended waiting for it.
+When asked to implement a reference, use that direction and follow existing conventions for routine details. A missing design file alone never blocks implementation. Pause for a requested preview or a material choice the references leave open. A visual review stays read-only.
 
 ## 5. Implement
 

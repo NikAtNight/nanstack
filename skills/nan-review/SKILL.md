@@ -1,11 +1,11 @@
 ---
 name: nan-review
-description: Independent challenge of a risky change, with each finding labeled proven or argued. Use when the user says "nan review", asks what a diff could break, or when nan-work flags a change touching money, auth, tenancy, migrations, concurrency, or paired services.
+description: Review a diff, branch or PR for concrete bugs, regressions and risks. Use for "what could break", "review this branch", or changes involving payments, auth, tenancy, migrations, concurrency or paired services.
 ---
 
 # nan-review
 
-A fresh reviewer tries to break the change and reports findings without editing files. The caller handles authorized fixes afterward using the [model roles](../nan-work/SKILL.md#model-roles).
+A fresh reviewer tries to break the change and reports findings without editing files. Review the actual change before giving a verdict. A verdict stays in the reply. Posting reviews or approvals requires explicit authorization. The caller handles authorized fixes afterward using the [model roles](../nan-work/SKILL.md#model-roles).
 
 ## 1. Pin the scope
 
@@ -23,6 +23,7 @@ Send this brief, filled in:
 
 ```
 Review only. Leave files, commits, and PRs untouched. Start no subagents.
+Apply the unslop skill to your final message.
 Repo: <abs path>  Base: <sha>
 Intent: <intent>  Acceptance: <examples>  Out of scope: <scope>
 Checks already run: <results>
@@ -51,7 +52,7 @@ R1 [blocker|should|nit] [proven|argued] <file>:<line> <claim>. Fix: <suggestion>
 - **Proven.** Rerun the command yourself. Keep the finding when the output shows the failure and the failure breaks the intent.
 - **Argued.** Check the reasoning against the code. Keep it when you cannot refute it, and leave it labeled argued.
 
-Give each finding one disposition: fixed, disagreed with evidence, or declined as out of scope. Declined findings go on a follow-up list.
+Report each finding as confirmed, disputed with evidence or outside scope. Stop after the report for review-only requests. Only the caller can apply an authorized fix.
 
 When fixing, make the smallest change and prove it with a run. A temporary repro that is run and then removed counts as proof. Add a permanent test only when it is worth keeping long term; do not add tests just to answer reviewers.
 

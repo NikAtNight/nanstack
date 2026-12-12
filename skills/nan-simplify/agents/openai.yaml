@@ -1,0 +1,3 @@
+interface:
+  display_name: "Nan Simplify"
+  short_description: "Find duplication and the smallest useful change"

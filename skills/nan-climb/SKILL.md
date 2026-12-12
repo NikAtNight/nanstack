@@ -1,13 +1,13 @@
 ---
 name: nan-climb
-description: Manual only; invoke only when the user asks for "hill climb", "nan climb", or an iterative metric climb. Improve one number toward a target through a loop of single changes, each measured and then kept or reverted.
+description: Run measured iterations when asked to hit a performance target, improve a score until it passes or keep optimizing one metric. A one-off benchmark, diagnosis or grade does not start a loop.
 ---
 
 # nan-climb
 
 One change, one measurement, keep or revert. A gain counts only when it is larger than the instrument's own wobble.
 
-Calling this skill grants local commits on a branch named `climb/<metric>`, because every kept change needs a commit to revert to. Pushing and opening a PR go through the `nan-ship` skill.
+Work in an isolated task worktree. Keep local snapshots of your own edits between attempts. Use commits only when explicitly authorized. Never discard unrelated edits or rewrite published history.
 
 ## 1. Pin the climb
 
@@ -16,7 +16,7 @@ Write these before touching anything:
 - **Metric.** One number, and which direction is better.
 - **Instrument.** What produces the number. See the two kinds below.
 - **Target.** The user's number when they give one. For a judged climb, the default pass gate is a median of 9.0 or higher across the non-author scoring seats with no open high-severity findings.
-- **Budget.** The most attempts you will make. Default 10 for a measured metric and 5 for a judged one.
+- **Budget.** The most attempts you will make. Default 10 for a measured metric and 5 for a judged one. Use the user's explicit budget when given. For "until it passes", continue while there are promising experiments within authorized time and cost limits. Report any remaining gap when progress stops.
 - **Gate.** The checks that must stay green on every kept change, including the task's acceptance examples. For a judged climb, every reviewer's high and medium findings must be fixed or explicitly justified, and no high-severity finding may stay open. One strict reviewer's score is not a veto when the median across scoring seats is 9.0 or higher.
 
 | Kind | Instrument | Examples |
@@ -28,11 +28,11 @@ When the user's complaint has no number yet, reproduce it first. "The API tests 
 
 ## 2. Freeze the instrument and measure its wobble
 
-Measured: run the command at least five times on unchanged code. Record the median as the baseline and the range as the wobble. Confirm the run counted its errors and did the work, since a fast failure looks like a win.
+Measured: use comparable historical runs for hosted CI. Label local timings as estimates of hosted performance. Never trigger paid runs, commits or pushes without permission. For a local baseline, run the command at least five times on unchanged code. Record the median as the baseline and the range as the wobble. Confirm the run counted its errors and did the work, since a fast failure looks like a win.
 
 For a judged climb, write the rubric and the evidence recipe. Use [nan-council](../nan-council/SKILL.md) in grade mode with scores from 1.0 to 10.0 in 0.5 steps. Exclude the planned editor and any authors before scoring the baseline. Score it twice with the same independent models in fresh contexts. The larger difference between the two baseline panels, per criterion and in total, is the wobble.
 
-Keep the same scoring models across rounds. If a scorer becomes unavailable, returns no valid scores after one retry, or becomes an author, pause scoring. Once an eligible panel is available, re-score the retained head and any commit still eligible to ship, remeasure wobble, and reset the drop streak before counting a gain.
+Keep the same scoring models across rounds. If a scorer becomes unavailable, returns no valid scores after one retry, or becomes an author, pause scoring. Once an eligible panel is available, re-score the retained version and any candidate still eligible to ship, remeasure wobble, and reset the drop streak before counting a gain.
 
 After this step the command, the rubric, and the evidence recipe do not change. A climb with a changed instrument starts over.
 
@@ -53,7 +53,7 @@ Read it before each attempt.
 1. **Hypothesis.** Name the mechanism and what it should move. "The suite rebuilds the database per file, so one shared setup should cut minutes" is a hypothesis. "Try caching" is a guess. For a judged metric, name the rubric criterion the change targets.
 2. **One change**, as small as the hypothesis allows. Follow the [model roles](../nan-work/SKILL.md#model-roles). Give performance improvements to Gemini and other delegated edits to Opus.
 3. **Measure** with the frozen instrument, and run the gate. A judged measurement uses a fresh non-author panel that has seen no earlier score, taking the median across scoring seats (excluding any author reference score).
-4. **Keep** the change when the gate is green and either the gain is larger than the wobble or the candidate meets the target (including the judged pass gate of 9.0 or higher with no open high-severity findings and all high and medium findings fixed or justified), and commit it alone. Track the best-scoring commit. Otherwise **revert** it in full. Check completion against the retained commit.
+4. **Keep** the change when the gate is green and either the gain is larger than the wobble or the candidate meets the target (including the judged pass gate of 9.0 or higher with no open high-severity findings and all high and medium findings fixed or justified), and save the result. Track the best passing version. Otherwise undo only this attempt. Check completion against the retained version.
 5. **Log** the row either way.
 
 Independent hypotheses can run in parallel, each in its own worktree, each measured against the same baseline. Use the same model rules for each worker.
@@ -62,7 +62,7 @@ Independent hypotheses can run in parallel, each in its own worktree, each measu
 
 After two reverts in a row, change the kind of idea. Reread the code or the evidence, combine two near misses, or try something larger. Correctness and simplicity outrank the number. A gain that breaks behavior gets reverted, and a simpler version that scores the same is worth keeping.
 
-**Churn stop (judged climb).** A round counts as a drop when its scoring-seat median is lower than the commit it changed (the prior kept head, or the preceding round when changes were not reverted). If the median drops two rounds in a row, stop climbing immediately. The churn stop takes precedence over the plateau rule. Return to the highest-scoring commit that clears the behavior and findings gates (no open high-severity findings and all high and medium findings fixed or justified) and ship it (through `nan-ship` at `pr` or `merge` authority) with a short note explaining why the climb stopped. If no commit clears those gates, stop and report the blocker instead of shipping.
+**Churn stop (judged climb).** A round counts as a drop when its scoring-seat median is lower than the version it changed (the prior kept head, or the preceding round when changes were not reverted). If the median drops two rounds in a row, stop climbing immediately. The churn stop takes precedence over the plateau rule. Retain the best version that clears the behavior and findings gates. If none qualifies, report the blocker. Use `nan-ship` only for explicitly requested actions.
 
 ## 6. Stop
 
@@ -73,7 +73,7 @@ For a judged metric, show the user the before and after captures at the end. The
 ## Report
 
 - Metric, target, and instrument.
-- Baseline to final, with the wobble beside it, and the best-scoring commit with the stop reason when a churn stop triggered.
+- Baseline to final, with the wobble beside it, and the best-scoring version with the stop reason when a churn stop triggered.
 - Attempts kept and reverted, each kept change in one line, and for judged climbs every high and medium finding's disposition (fixed or justified).
 - The log path and the branch.
 - The best idea you did not try.

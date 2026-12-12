@@ -1,6 +1,6 @@
 ---
 name: nan-sketch
-description: Manual only; invoke only when the user says "sketch", "nan sketch", or asks to build throwaway variants to compare. Build runnable throwaway variants so the user picks from running things.
+description: Show alternative layouts, mockups or runnable prototypes before choosing a direction. Use for "show me a few options" or "let me see it first". For screenshots of the existing app use nan-prove.
 ---
 
 # nan-sketch
@@ -16,7 +16,7 @@ Write the question in one sentence, and what would decide it.
 
 ## 2. Build two or three variants
 
-Each variant takes a different position on the question. Everything else stays equal: same data, same content, same viewport.
+Use the requested count, including a single demo when requested. Each variant takes a different position on the question. Everything else stays equal: same data, same content, same viewport.
 
 Keep sketches out of product paths. Use a scratch folder, a standalone HTML file, or a throwaway route in a separate worktree. For logic, use small scripts that run against the same inputs.
 
@@ -34,6 +34,6 @@ Done when every variant runs.
 
 1. Record the chosen variant as the reference, and note any part of a losing variant worth keeping.
 2. Delete the sketches.
-3. Build the real thing through `nan-work`.
+3. Build through `nan-work` only if implementation was requested. A preview or pick alone ends here.
 
 Done when a variant is chosen and the sketch files are gone.

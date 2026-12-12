@@ -1,6 +1,6 @@
 ---
 name: nan-council
-description: Manual only; invoke only when the user says "council" or "nan council", asks for a council grade or multi-model judgment panel, or when nan-climb runs a judged round. Multi-model panel for judgment calls a run cannot settle, such as design quality, a pick between options, or a plan.
+description: Convene independent models to grade a design, compare finalists or stress-test a plan when asked for scores, a panel or multiple opinions. Also score judged climbs. Use nan-review for code and nan-decide for ordinary advice.
 ---
 
 # nan-council
@@ -17,7 +17,7 @@ Write one sentence saying what the council decides, and pick the mode.
 | `pick` | A choice between named options | One pick, the reason, and what would change their mind |
 | `critique` | A plan or decision stress-tested before work starts | The weakest assumption, what breaks if it is wrong, and a cheaper test of it |
 
-Fix what you already know is wrong before convening. The council's time goes to what you could not see yourself.
+Assess the supplied version unchanged. A grade or recommendation alone grants no edits.
 
 ## 2. Freeze the rubric (grade mode)
 
@@ -62,6 +62,7 @@ pick:     name one option, the reason, and what evidence would change your mind.
 critique: name the weakest assumption, what breaks if it is wrong, and the
           cheapest way to test it before building.
 A score with no observation does not count. "Nothing to change" is a valid answer.
+Apply the unslop skill to your final message.
 ```
 
 ## 5. Read the results
@@ -82,7 +83,7 @@ Grade mode:
 
 Use one column per scorer. Omit excluded models. Label any separate author feedback "author, reference only".
 
-Then report the median across scoring seats, all high and medium findings with their status (fixed or justified), the changes the scoring seats agreed on, the changes only one asked for, the splits, and your recommendation. Name each member's model as the harness reports it.
+Then report the median across scoring seats, all high and medium findings with their status (open, fixed or justified), the changes the scoring seats agreed on, the changes only one asked for, the splits, and your recommendation. Name each member's model as the harness reports it.
 
 Pick and critique modes: each member's answer in two lines, where they agree, where they differ, and your recommendation.
 

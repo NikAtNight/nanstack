@@ -1,6 +1,6 @@
 ---
 name: nan-resume
-description: Rebuild the real state of in-flight work and list what is waiting on the user. Trigger automatically whenever picking up an existing branch, PR, worktree, or thread, or when asked where work stands.
+description: Reconstruct pending work for "where are we", "is this merged", "what is left", readiness checks and continuing a branch or thread. Status questions only read state.
 ---
 
 # nan-resume
@@ -15,6 +15,8 @@ A summary is a lead. The branch is the truth. This skill reads and reports. It c
 - Servers and containers this work started that are still up
 - The recovery record at `$(git rev-parse --git-dir)/nan-resume.md`, when one exists
 - The prior thread, handoff, or ticket, read as a lead
+
+For merge readiness use [the readiness checks](../nan-ship/SKILL.md#6-readiness) on the current PR head. Report missing evidence without starting a watch or changing the branch.
 
 ## 2. Reconcile claims against facts
 
@@ -35,7 +37,7 @@ Note which branch or PR stacks on which, the paired frontend and backend revisio
 - **Waiting on you.** Each decision with its options, your pick first, the evidence, and the risk. The user decides from the reply alone.
 - **Next actions.** What you would do, in order.
 
-Done when every branch, worktree, and open PR from step 1 appears in the table.
+For a single status question, check just the relevant branch or PR and answer directly. Use the full table for a handoff.
 
 ## Pausing
 

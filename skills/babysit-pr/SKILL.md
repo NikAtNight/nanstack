@@ -1,11 +1,11 @@
 ---
 name: babysit-pr
-description: Monitor an open pull request through CI and review bots, fix failures and review findings on the branch, re-push, and report state. Use when the user asks to monitor, watch, or babysit a PR, or when nan-ship waits for checks and reviews. Never merges, enables auto-merge, or closes PRs.
+description: Watch a PR when asked to monitor CI or reviews, or while checks gate a requested merge. A one-time status question goes to nan-resume. Monitoring alone never authorizes changes.
 ---
 
 # babysit-pr
 
-Watch an open PR through CI checks and review bots, fix real failures and findings on the branch, re-push, and report readiness. This skill NEVER merges, NEVER enables auto-merge, and NEVER closes a PR. Merging and closing always stay with the user.
+Watch through CI and reviews. Never merge, enable auto-merge or close a PR in this skill. Follow [authority](../nan-work/SKILL.md#authority) for any separate action. In watch-only mode, report actionable failures or conflicts and stop there. The fix, reply, push and restack instructions below apply only to explicitly authorized actions.
 
 ## 1. Waiting
 
@@ -31,7 +31,7 @@ pr-wait <pr> [--repo owner/name] [--until ready|green|any-change]
 It prints one line per real event and exits 0 when `--until` is met (or the PR merges), 1 when action is needed (failed required check, conflicts, unresolved threads, behind base, or PR closed), and 2 on bad input or an existing watcher.
 
 - `ready` (default): required checks green, review bots finished on the head, and no unresolved threads.
-- `green`: required checks only, when the repo has no review bots.
+- `green`: required checks only, including "watch until CI passes".
 - `any-change`: exit on the first event.
 
 Restart `pr-wait` after pushing, after handling exit 1, and after resuming. With either watcher, if an event needs no action, stay quiet and end your turn. Never post filler such as "still waiting".
@@ -49,13 +49,13 @@ Act only on checks and comments newer than the latest push. Verify every bot or 
 - Follow the test bar: a temporary repro that you run and then remove counts as proof. Commit a permanent test only when it is worth keeping long term. Do not add tests just to answer reviewers; decline unneeded test asks with a written reason citing the testing bar.
 - Read `.macroscope/check-run-agents/*.md` when present before replying to Macroscope findings. CodeRabbit is advisory: fix real bugs it catches, but never wait on it or hold readiness for it.
 - Reply with a written reason when dismissing false positives or declining out-of-scope suggestions, and resolve bot threads once answered. List declined follow-ups in the report.
-- Re-run `nan-prove` after any fix that changes behavior, then push the updated branch (`--force-with-lease` on this branch only, after a rebase) and resume watching.
+- Re-run `nan-prove` after any fix that changes behavior, then verify any authorized push before resuming. Ask before rewriting published history.
 
 ## 4. Base branch and stacked PRs
 
-Watch for changes on the PR's base branch and rebase when the branch is `BEHIND` or `DIRTY` (`watch_pull_request` reports conflicts only, so check `BEHIND` yourself before calling the PR ready).
+Watch for changes on the PR's base branch and report when the branch is `BEHIND` or `DIRTY` (`watch_pull_request` reports conflicts only, so check `BEHIND` yourself before calling the PR ready).
 
-For stacked PRs:
+For authorized updates to stacked PRs:
 
 - Each PR's base is its parent branch in the stack. Only the bottom PR targets `main` or the default branch.
 - Stacks land bottom-up. When a lower PR merges, rebase the next PR onto the updated base, update its base branch if needed, and re-push.
@@ -65,6 +65,6 @@ If an overlapping PR makes this PR obsolete, stop monitoring, unwatch, and repor
 
 ## 5. Hand off
 
-Stop when required checks are green, review threads are resolved or answered, no review requests changes, and the branch is up to date and mergeable (or when blocked on a user decision).
+Stop at the requested condition on the latest head. For CI only, check required jobs on each wake and unwatch when green even if reviews are pending. For full readiness use [nan-ship](../nan-ship/SKILL.md#6-readiness). Report any blocker that needs user action.
 
-Call `unwatch_pull_request` in T3 Code before replying. **Push before reporting:** unpushed commits mean not done, so push the branch and confirm the PR head SHA matches local `HEAD` before any progress or done report. Confirm auto-merge is off. Never merge or close the PR. Report the PR URL, head SHA, check and review state, fixes pushed, dismissed or deferred comments, and what waits on the user.
+Call `unwatch_pull_request` in T3 Code before replying. Confirm the current head and report the PR URL, checks, reviews, authorized fixes and any remaining blockers.

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Nan Personas"
+  short_description: "Check a flow under different user conditions"

@@ -1,6 +1,6 @@
 ---
 name: nan-prove
-description: Prove a change by running the repo's checks and the changed user journey on the current head. Trigger automatically before any "done" report, as well as when asked to prove or test a change.
+description: Verify a change before reporting completion or when asked "does this actually work", "how much faster", "show me on device", or "are you confident this fix works?" Run relevant checks on the current version.
 ---
 
 # nan-prove
@@ -11,7 +11,9 @@ Proof is evidence you observed in this session, on the head you are reporting. I
 - **Behavior.** Automated tests.
 - **Runtime.** The changed journey, driven in the running app the way a user would.
 
-A green mocked test is behavior proof. It says nothing about runtime.
+A green mocked test is behavior proof. It says nothing about runtime. Label demo data, real API responses and simulated devices. Confirm which build is running and whether the diff includes the claimed fix. For a regression, replay the original failure and a nearby alternate path. For a timing question alone, compare equivalent successful runs in CI history or the climb log. Report the baseline, current timing, sample size and limits, then stop. If the baseline is missing, say so.
+
+A request for verification authorizes checks only. Report failures without changing the implementation unless a fix was requested.
 
 ## 1. Find how this repo verifies
 
