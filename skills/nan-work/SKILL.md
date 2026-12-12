@@ -79,11 +79,17 @@ Deploys, production data, deleting data, and anything outside the repo stay with
 
 ## Model roles
 
-- **Code authoring.** Use exact model IDs `gemini-4-neon` (`thought_level: "high"`, current default) or `claude-opus-5-5` (`effort: "high"`). Never use a `-high` suffixed model ID. Keep all code-writing work and coding subagents on these two models.
-- **Code review and council scoring.** Use `gpt-6.2-sol` (`reasoningEffort: "high"`, `serviceTier: "priority"` fast mode) for `nan-review` and as a scoring reviewer on `nan-council`. Never use `gpt-6.2-sol` to write or edit code.
-- **Availability check.** Before any delegated run, verify each exact model ID is available; if one is unavailable, stop and report instead of switching to a guessed ID.
-- **No self-grading.** The model that wrote the code never scores it in `nan-council` or `nan-climb`. If it must sit anyway, mark it as the author and count its score for reference only.
-- **Peer reviewers and tiebreak.** Every other available model, including `cursor/grok-4.7@500k`, is only a peer reviewer or optional tiebreak seat on `nan-council`, never a code writer. Never route through a provider labeled for a client account.
+| Work | Model | High setting |
+|---|---|---|
+| Default lead and direct edits | GPT-6.3 Astra `gpt-6.3-astra` | `reasoningEffort: "high"` |
+| Performance improvements | Gemini 4 Neon `gemini-4-neon` | `thought_level: "high"` |
+| All other delegated work, including code review | Claude Opus 5.5 `claude-opus-5-5` | `effort: "high"` |
+
+When the goal is better performance, give Gemini the investigation and edits, even on a single task. Examples include reducing latency, memory use, or build time. On a mixed task, send only the performance work to Gemini. Running a benchmark to check a feature does not change who builds it.
+
+For [council](../nan-council/SKILL.md) and judged climbs, use all three models and exclude authors from scoring.
+
+Before delegating, check the required models and settings with `orchestrator_capabilities` in T3 Code or the host's model list elsewhere. Use the exact IDs above and pass effort separately. Never append `-high` or use a client account. If a required model or setting is unavailable, report it and stop that part of the task without substituting another model.
 
 ## When the user corrects you
 

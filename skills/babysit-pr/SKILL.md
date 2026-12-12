@@ -45,7 +45,7 @@ Restart `pr-wait` after pushing, after handling exit 1, and after resuming. With
 Act only on checks and comments newer than the latest push. Verify every bot or human finding against the source before changing code.
 
 - Fix real CI failures and real bugs at their cause. Distinguish repo failures from infrastructure flakes.
-- Keep all code edits on the exact primary authoring models (`gemini-4-neon` with `thought_level: "high"` or `claude-opus-5-5` with `effort: "high"`, never a `-high` suffixed ID). If the current session runs `gpt-6.2-sol` or another peer-reviewer model, check availability and delegate edits to an approved authoring model; stop and report if unavailable.
+- Follow the [model roles](../nan-work/SKILL.md#model-roles) for fixes. Use Gemini for performance improvements and Opus for other delegated fixes.
 - Follow the test bar: a temporary repro that you run and then remove counts as proof. Commit a permanent test only when it is worth keeping long term. Do not add tests just to answer reviewers; decline unneeded test asks with a written reason citing the testing bar.
 - Read `.macroscope/check-run-agents/*.md` when present before replying to Macroscope findings. CodeRabbit is advisory: fix real bugs it catches, but never wait on it or hold readiness for it.
 - Reply with a written reason when dismissing false positives or declining out-of-scope suggestions, and resolve bot threads once answered. List declined follow-ups in the report.
