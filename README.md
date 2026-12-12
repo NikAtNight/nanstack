@@ -58,20 +58,6 @@ In a fresh session, ask which skills would apply to each example without executi
 | "Is this stack ready to merge?" | `nan-resume` checks status and `nan-stack` checks dependencies. No merge or watch. |
 | "Commit and push this." | `nan-ship` stops after verifying the remote head. No PR. |
 
-## Watch T3 Code with the owl
-
-With Node.js 22 or later and the T3 Code CLI, open a spare terminal pane and run this from the nanstack checkout.
-
-```bash
-./nanstack owl --project /path/to/your/project
-```
-
-Use `./nanstack owl --thread ID` to follow one thread. With no flags, the owl follows `T3CODE_THREAD_ID` when set, or the current directory's T3 project. It finds the CLI through `T3CODE_CLI_PATH`, then `~/.t3/bin/t3`, then your `PATH`. The skill installer leaves the owl in the checkout.
-
-The owl checks T3 every few seconds. In project view, requests for input come first, then active work, then the latest result. "Turn complete" means T3 finished a turn. After a minute of inactivity the owl sleeps until work resumes. It reads thread status and titles without requesting messages. Reply and approve in T3.
-
-Press Space to pause motion while status keeps updating, or Q to quit. Redirect output or set `NO_COLOR=1` for a single plain-text snapshot.
-
 ## What each repo owns
 
 The skills hold no app-specific detail. A repo supplies three things:
@@ -106,8 +92,6 @@ python3 -I test_install.py
 ```
 
 The first command checks skill metadata, relative links and prose. The second tests both install modes in temporary home directories. The optional GitHub watcher in `babysit-pr` also needs an authenticated GitHub CLI (`gh`) when the host has no native watcher.
-
-Run `node --test test_owl.cjs` to check the optional owl without a running T3 session.
 
 ## License and credit
 
